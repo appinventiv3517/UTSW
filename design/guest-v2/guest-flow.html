@@ -350,6 +350,20 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .search-entry .ic{color:var(--c-blue)}
 .search-entry:active{transform:scale(.98)}
 /* ---------- Signed in ---------- */
+/* Next visit card: status, time, who and where, two equal actions */
+.nv{padding:var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-16)}
+.nv-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);min-height:24px}
+.nv-head .tag{padding:var(--sp-4) var(--sp-8) var(--sp-4) var(--sp-4)}
+.nv-when{display:flex;flex-direction:column;gap:var(--sp-4)}
+.nv-when h2{font-size:var(--fs-24);line-height:var(--lh-24);font-weight:700;color:var(--c-blue);letter-spacing:-.01em}
+.nv-when p{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text-2)}
+.nv-rows{display:flex;flex-direction:column;gap:var(--sp-12);padding-top:var(--sp-16);box-shadow:inset 0 1px 0 var(--c-border)}
+.nv-row{display:flex;align-items:center;gap:var(--sp-12);min-width:0}
+.nv-row .rt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nv-row .rt b{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:600;color:var(--c-text)}
+.nv-row .rt span{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text-2)}
+.nv-btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-12)}
+.nv-btns .btn{width:100%;justify-content:center}
 .ab-me{width:44px;height:44px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
 .ab-me .avatar{box-shadow:0 0 0 2px var(--c-on-blue-line)}
 .avatar.me-av{background:#00A9E0;color:#FFFFFF}
@@ -1651,13 +1665,17 @@ const checkTag=a=>a.kind==="video"?`<span class="tag">${ic("videocam",16)}Video 
 const meAvatar=(sz=40)=>`<span class="avatar av-${sz} a1 me-av" aria-hidden="true">${ME.init}</span>`;
 
 function nextVisitCard(){const a=APPTS[0],p=PBY[a.prov],l=LOCS[a.loc];
-  return `<section class="mod rise" style="--i:0" aria-labelledby="h-next"><div class="card me-next">
-    <div class="mod-head"><span class="eyebrow">Your next visit · from MyChart</span></div>
-    <button class="me-next-main" data-action="appt" data-id="${a.id}"><span class="me-date"><b>${a.day||a.date.split(",")[0]}</b><span>${a.time}</span></span>
-      <span class="rt"><b id="h-next">${a.dept}: ${a.type.toLowerCase()}</b><span>${esc(name(p))} · ${esc(l.n)}</span><span>${a.where}</span></span>${ic("chevron_right",20)}</button>
-    <div class="me-next-foot">${checkTag(a)}<span class="fine">Arrive by ${a.arrive}</span></div>
-    <div class="row-btns"><button class="btn btn-primary btn-sm" data-action="push" data-v="wayfinding" data-to="${a.loc}">${ic("directions",20)}<span>Get directions</span></button>
-      <button class="btn btn-secondary btn-sm" data-action="appt" data-id="${a.id}">Visit details</button></div></div></section>`}
+  const status=a.checkin==="done"?`<span class="tag yes">${icf("check_circle",16)}Checked in</span>`:`<span class="tag">${ic("event_available",16)}eCheck-in open</span>`;
+  return `<section class="mod rise" style="--i:0" aria-labelledby="h-next"><div class="card nv">
+    <div class="nv-head"><span class="eyebrow">Your next visit</span>${status}</div>
+    <div class="nv-when"><h2 id="h-next">${a.day?a.day+", ":""}${a.time}</h2><p>Arrive by ${a.arrive}</p></div>
+    <div class="nv-rows">
+      <div class="nv-row">${avatar(p,40)}<span class="rt"><b>${esc(name(p))}</b><span>${a.dept} ${a.type.toLowerCase()}</span></span></div>
+      <div class="nv-row">${well("location_on")}<span class="rt"><b>${esc(l.n)}</b><span>Suite ${ROOMS[a.room].suite}, Floor 2</span></span></div>
+    </div>
+    <div class="nv-btns"><button class="btn btn-primary btn-sm" data-action="push" data-v="wayfinding" data-to="${a.loc}">${ic("directions",20)}<span>Get directions</span></button>
+      <button class="btn btn-secondary btn-sm" data-action="appt" data-id="${a.id}"><span>Visit details</span></button></div>
+  </div></section>`}
 function forYou(){
   return `<section class="mod rise" style="--i:1" aria-labelledby="h-foryou"><div class="mod-head"><h2 class="sec-h" id="h-foryou">For you</h2><span class="fine">From your MyChart record</span></div>
     <div class="card list">${FORYOU.map(([g,t,s,act])=>`<button class="row" ${act}>${well(g)}<span class="rt"><b>${t}</b><span>${s}</span></span>${ic("chevron_right",20)}</button>`).join("")}</div></section>`}

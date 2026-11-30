@@ -302,13 +302,17 @@ const checkTag=a=>a.kind==="video"?`<span class="tag">${ic("videocam",16)}Video 
 const meAvatar=(sz=40)=>`<span class="avatar av-${sz} a1 me-av" aria-hidden="true">${ME.init}</span>`;
 
 function nextVisitCard(){const a=APPTS[0],p=PBY[a.prov],l=LOCS[a.loc];
-  return `<section class="mod rise" style="--i:0" aria-labelledby="h-next"><div class="card me-next">
-    <div class="mod-head"><span class="eyebrow">Your next visit · from MyChart</span></div>
-    <button class="me-next-main" data-action="appt" data-id="${a.id}"><span class="me-date"><b>${a.day||a.date.split(",")[0]}</b><span>${a.time}</span></span>
-      <span class="rt"><b id="h-next">${a.dept}: ${a.type.toLowerCase()}</b><span>${esc(name(p))} · ${esc(l.n)}</span><span>${a.where}</span></span>${ic("chevron_right",20)}</button>
-    <div class="me-next-foot">${checkTag(a)}<span class="fine">Arrive by ${a.arrive}</span></div>
-    <div class="row-btns"><button class="btn btn-primary btn-sm" data-action="push" data-v="wayfinding" data-to="${a.loc}">${ic("directions",20)}<span>Get directions</span></button>
-      <button class="btn btn-secondary btn-sm" data-action="appt" data-id="${a.id}">Visit details</button></div></div></section>`}
+  const status=a.checkin==="done"?`<span class="tag yes">${icf("check_circle",16)}Checked in</span>`:`<span class="tag">${ic("event_available",16)}eCheck-in open</span>`;
+  return `<section class="mod rise" style="--i:0" aria-labelledby="h-next"><div class="card nv">
+    <div class="nv-head"><span class="eyebrow">Your next visit</span>${status}</div>
+    <div class="nv-when"><h2 id="h-next">${a.day?a.day+", ":""}${a.time}</h2><p>Arrive by ${a.arrive}</p></div>
+    <div class="nv-rows">
+      <div class="nv-row">${avatar(p,40)}<span class="rt"><b>${esc(name(p))}</b><span>${a.dept} ${a.type.toLowerCase()}</span></span></div>
+      <div class="nv-row">${well("location_on")}<span class="rt"><b>${esc(l.n)}</b><span>Suite ${ROOMS[a.room].suite}, Floor 2</span></span></div>
+    </div>
+    <div class="nv-btns"><button class="btn btn-primary btn-sm" data-action="push" data-v="wayfinding" data-to="${a.loc}">${ic("directions",20)}<span>Get directions</span></button>
+      <button class="btn btn-secondary btn-sm" data-action="appt" data-id="${a.id}"><span>Visit details</span></button></div>
+  </div></section>`}
 function forYou(){
   return `<section class="mod rise" style="--i:1" aria-labelledby="h-foryou"><div class="mod-head"><h2 class="sec-h" id="h-foryou">For you</h2><span class="fine">From your MyChart record</span></div>
     <div class="card list">${FORYOU.map(([g,t,s,act])=>`<button class="row" ${act}>${well(g)}<span class="rt"><b>${t}</b><span>${s}</span></span>${ic("chevron_right",20)}</button>`).join("")}</div></section>`}
