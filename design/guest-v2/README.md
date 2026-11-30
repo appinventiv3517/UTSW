@@ -9,3 +9,16 @@ Interactive prototype of the **guest** experience only: guest Home, the global s
 Tokens, iconography, and logo rules are shared with the home screen prototype; see `../TOKENS.md` and `../icons/README.md`. The right-hand panels of the prototype list the new rules for this flow (filters, plain-language search, location fallback, favorites, share, missing profile data) and map each Find care and Home requirement to a state you can jump to.
 
 All clinicians, locations, phone numbers (555 numbers), and links (`mycare.example`) are fictional. Favorites (clinicians and locations) and recent searches are stored in the browser's local storage, standing in for on-device storage.
+
+## Signed-in mode (MyChart)
+
+The same prototype has a signed-in mode next to the unchanged guest flow. Switch it with **Prototype controls › Account** or the jumps **Sign in (signed-in flow)**, **Signed-in home**, **Signed in at the facility**, **Appointment details**, **Profile** and **MyChart tab (signed in)**. Every guest jump starts as a guest.
+
+- **Sign in:** the existing MyChart sign-in (any username and password) → “Signing in” → simulated iOS prompt “Use Face ID to sign in?” → signed in. Sign out from Profile (with a confirm prompt) returns to the guest app.
+- **Home:** greeting (“Good afternoon, Alex”), the Find Care search, **Your next visit** (from MyChart: time, clinician, place, eCheck-in status, Get directions, Visit details), **For you** (personalized from the record: A1C due, flu shot due, a new result), Quick links with MyChart counts (2 new messages, 1 new result, $45.00 due) that open MyChart directly. The MyChart sign-in card is hidden.
+- **At the facility of today’s visit:** the 3D map first, then **You’re here for your 2:30 p.m. visit** (checked in online → Elevator B to Floor 2 → Suite 200, Start 3D directions), **After your visit** in the same building (lab for the ordered A1C, pharmacy for the flu shot, back to the garage), then guest nearby lists.
+- **Appointment details:** date and time, check-in status, clinician, where (or video visit), before-your-visit prep, add to calendar, reschedule and cancel in MyChart.
+- **Profile:** basic details (date of birth, phone, email, address, language), care team, preferred pharmacy, insurance, emergency contact, Edit in MyChart, Sign out.
+- **MyChart tab:** profile, upcoming visits, and shortcuts into MyChart (messages, results, medications, billing, visit history, health summary).
+
+The patient (Alex Rivera) and appointments are sample data standing in for MyChart.

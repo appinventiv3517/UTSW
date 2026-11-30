@@ -71,7 +71,8 @@
   "glyphs": {
     "home": [
       "24",
-      "24f"
+      "24f",
+      "20"
     ],
     "stethoscope": [
       "24",
@@ -189,7 +190,8 @@
     ],
     "event_available": [
       "24f",
-      "16"
+      "16",
+      "20"
     ],
     "edit_calendar": [
       "24",
@@ -311,7 +313,8 @@
     ],
     "translate": [
       "20",
-      "16"
+      "16",
+      "24"
     ],
     "school": [
       "20"
@@ -351,7 +354,8 @@
       "24"
     ],
     "mail": [
-      "24"
+      "24",
+      "20"
     ],
     "link": [
       "24"
@@ -446,7 +450,9 @@
       "20"
     ],
     "videocam": [
-      "24"
+      "24",
+      "20",
+      "16"
     ],
     "directions_run": [
       "24f"
@@ -456,7 +462,9 @@
       "24f"
     ],
     "health_and_safety": [
-      "24f"
+      "24f",
+      "20",
+      "24"
     ],
     "pregnant_woman": [
       "24f"
@@ -511,6 +519,39 @@
     ],
     "self_improvement": [
       "24"
+    ],
+    "cake": [
+      "20",
+      "24"
+    ],
+    "contact_emergency": [
+      "20",
+      "24"
+    ],
+    "badge": [
+      "20"
+    ],
+    "edit": [
+      "20",
+      "24"
+    ],
+    "task_alt": [
+      "20"
+    ],
+    "pending": [
+      "20"
+    ],
+    "radio_button_unchecked": [
+      "20"
+    ],
+    "how_to_reg": [
+      "24"
+    ],
+    "monitor_heart": [
+      "24"
+    ],
+    "id_card": [
+      "20"
     ]
   }
 }
