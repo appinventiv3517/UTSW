@@ -105,7 +105,7 @@ The heading rises out of a mask: `e2 = clamp((e − 0.25)/0.75, 0, 1)`; mask off
 
 | Element | Rule (y = content offset clamped 0…320) |
 |---|---|
-| Find Care heading block | offset y = **0.35·y**; opacity = **max(0, 1 − y/220)** |
+| Find Care heading block | **No parallax**: it scrolls with its search field as one block. It only fades while it slides under the top edge: with `k = (y − headingTop) / headingHeight`, opacity = **1 − clamp(k, 0, 1)** (fully visible until it reaches the edge). |
 | Aurora light | offset y = **0.5·y** |
 | Campaign shapes | shape 1 offset y = −0.12 × (card center − screen middle); shape 2 = +0.08 × the same |
 | Bar | shadow `0 8 24 #001E3C @ 20%` when y > 4, **300 ms** `standard` |

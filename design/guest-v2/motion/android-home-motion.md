@@ -109,7 +109,7 @@ The heading rises out of a mask: with `e2 = clamp((e − 0.25)/0.75, 0, 1)`, cli
 
 | Element | Rule (y = scroll offset clamped 0…320) |
 |---|---|
-| Find Care heading block | translationY = **0.35·y**; alpha = **max(0, 1 − y/220)** |
+| Find Care heading block | **No parallax**: it scrolls with its search field as one block. It only fades while it slides under the top edge: with `k = (y − headingTop) / headingHeight`, opacity = **1 − clamp(k, 0, 1)** (fully visible until it reaches the edge). |
 | Aurora light behind the hero | translationY = **0.5·y** |
 | Campaign card shapes | shape 1 translationY = −0.12 × (card center offset from screen middle); shape 2 = +0.08 × the same |
 | App bar | shadow `0 8 24 #001E3C @ 20%` appears when y > 4, **300 ms** `Standard` |
@@ -117,8 +117,9 @@ The heading rises out of a mask: with `e2 = clamp((e − 0.25)/0.75, 0, 1)`, cli
 ```kotlin
 val y by remember { derivedStateOf { listState.firstVisibleItemScrollOffset /* or ScrollState.value */ } }
 Modifier.graphicsLayer {
-    val yy = y.coerceIn(0, 320).toFloat()
-    translationY = yy * .35f; alpha = (1f - yy / 220f).coerceAtLeast(0f)
+    // heading: no translation; fade only while it passes under the top edge
+    val k = (y - headingTopPx) / headingHeightPx
+    alpha = 1f - k.coerceIn(0f, 1f)
 }
 ```
 

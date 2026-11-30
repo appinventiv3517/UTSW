@@ -2028,7 +2028,8 @@ function onScroll(){
     const rh=$(".res-head",view);if(rh)rh.classList.toggle("raised",y>4);
     if(t==="home"){
       const copy=$(".hero-copy",view),au=$(".hero .aurora",view),yy=Math.min(Math.max(y,0),320);
-      if(copy){copy.style.transform=move?`translate3d(0,${(yy*.35).toFixed(1)}px,0)`:"";copy.style.opacity=move?Math.max(0,1-yy/220).toFixed(3):""}
+      /* The Find Care heading scrolls with its search field (no drift); it only fades while it slides under the top edge */
+      if(copy){copy.style.transform="";const ct=layoutTop(copy),ch=copy.offsetHeight||1,k=(y-ct)/ch;copy.style.opacity=move&&k>0?Math.max(0,1-k).toFixed(3):""}
       if(au)au.style.transform=move?`translate3d(0,${(yy*.5).toFixed(1)}px,0)`:"";
       const vh=view.clientHeight;
       $$(".campaign",view).forEach(c=>{const off=(layoutTop(c)-y-vh/2);const s1=$(".shape1",c),s2=$(".shape2",c);
