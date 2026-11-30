@@ -111,7 +111,7 @@ x = smoothstep( clamp((edge − top) / max(96, min(moduleHeight, vh·0.6)), 0, 1
 
 The heading rises out of a mask: `e2 = clamp((e − 0.25)/0.75, 0, 1)`; mask off the bottom `(1 − e2)` of the heading and offset it down by the same fraction of its height.
 
-### 5.4 Hero parallax and the navigation bar
+### 5.4 Hero background and the navigation bar
 
 | Element | Rule (y = content offset clamped 0…320) |
 |---|---|
@@ -275,7 +275,7 @@ Run the map in SceneKit (`SCNView`) or RealityKit with `preferredFramesPerSecond
 - [ ] Push, pop and tab switch use one transition (fade out 200 ms, scale-in 0.94→1 over 420 ms); edge-swipe back still works interactively.
 - [ ] Tab pill slides in 460 ms; icons swap to filled; the Favorites badge rolls its number.
 - [ ] First Home: heading, search, alerts and on-screen modules rise in with the listed delays; tiles stagger by column and row.
-- [ ] Scrolling: modules rise in and recede reversibly; hero heading drifts and fades; aurora moves at half speed.
+- [ ] Scrolling: alert cards fade and shrink slightly under the top; the Find Care heading stays with its search field and fades only under the top edge; the search field scrolls normally; modules rise in and recede reversibly; aurora moves at half speed.
 - [ ] Alerts expand/collapse in 200 ms; dismissed advisories close their gap.
 - [ ] Sheets and the menu scale in from 0.94 with a 400 ms dimming; the screen behind steps back for sheets.
 - [ ] Search sheet zooms in (420 ms) and out (240 ms); its chips stagger in.

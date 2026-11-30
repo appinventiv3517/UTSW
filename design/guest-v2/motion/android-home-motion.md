@@ -115,7 +115,7 @@ The module recedes (shrinks 5%, drops 24 dp, fades to 30%) as it passes the top 
 
 The heading rises out of a mask: with `e2 = clamp((e − 0.25)/0.75, 0, 1)`, clip the bottom `k = (1 − e2)·100%` and translate the text down by the same `k%` of its height.
 
-### 5.4 Hero parallax and the app bar
+### 5.4 Hero background and the app bar
 
 | Element | Rule (y = scroll offset clamped 0…320) |
 |---|---|
@@ -266,7 +266,7 @@ With reduced motion the camera jumps to its target, floors swap instantly, and p
 - [ ] Push, pop and tab switch use the same transition (fade out 200 ms, scale-in 0.94→1 over 420 ms) with no horizontal slide.
 - [ ] Tab pill slides between tabs in 460 ms; icons swap to filled; the Favorites badge rolls its number.
 - [ ] First Home: heading, search, alerts and on-screen modules rise in with the listed delays; tiles stagger by column and row.
-- [ ] Scrolling: modules rise in from below and recede at the top, reversibly; hero heading drifts and fades; aurora moves at half speed.
+- [ ] Scrolling: alert cards fade and shrink slightly under the top; the Find Care heading stays with its search field and fades only under the top edge; the search field scrolls normally; modules rise in from below and recede at the top, reversibly; aurora moves at half speed.
 - [ ] Alerts expand/collapse in 200 ms with rotating chevrons; dismissed advisories close their gap.
 - [ ] Sheets and the menu scale in from 0.94 with a 400 ms scrim; the screen behind steps back into a card for sheets.
 - [ ] Search sheet zooms in (420 ms) and out (240 ms); its chips stagger in.
