@@ -83,6 +83,19 @@ After a push the base delay is 200 ms instead of 120. Modules below the fold use
 
 Values are computed from the scroll position every frame. `vh` = visible height of the scroll view.
 
+### 5.0 Hero: docking search, receding alerts
+
+| Element | Rule (y = scroll offset) |
+|---|---|
+| Alert cards | As each card slides under the top edge, with `k = clamp((y − cardTop) / cardHeight, 0, 1)`: opacity **1 − 0.8·k**, scale **1 − 0.04·k**. Untouched while fully visible. |
+| Find Care heading | Scrolls with the search field (no parallax); opacity **1 − clamp((y − headingTop) / headingHeight, 0, 1)**. |
+| **Docking search** | When the search field’s top reaches **8 pt** below the app bar, it docks: a blue panel pinned under the app bar holds the field (the original is hidden). At that moment the panel is exactly the hero’s bottom edge – 8 pt top padding, 56 pt field, 24 pt bottom padding, 24 pt bottom corners – so nothing jumps. |
+| Docked compaction | Over the next **40 pt** of scrolling, with `c = smoothstep(clamp((8 − fieldTop) / 40, 0, 1))`: field height **56 → 44 pt**, panel bottom padding **24 → 12 pt**, shadow `0 8 24 #001E3C` alpha **0 → 20%**. Scrolling back reverses it, and the panel undocks when the hero’s field returns to 8 pt. |
+| App bar shadow | Off while the search is docked (the panel carries the shadow). |
+| Tap | The docked field opens the search sheet like the hero field; when the sheet closes the panel is still docked. |
+
+Reduced motion: the field still docks (it is navigation, not decoration), but at its compact size straight away, and the alert cards don’t fade or shrink.
+
 ### 5.1 Modules entering from below
 
 ```

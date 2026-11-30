@@ -1661,7 +1661,7 @@ function openSearch(q){
 }
 function closeSearch(cb){
   const s=$("#search");if(s.hidden){cb&&cb();return}
-  const done=()=>{s.hidden=true;$("#q").value="";$("#q-clear").hidden=true;setInert(false);if(!cb&&lastFocus&&document.contains(lastFocus))lastFocus.focus();cb&&cb()};
+  const done=()=>{s.hidden=true;$("#q").value="";$("#q-clear").hidden=true;setInert(false);onScroll();if(!cb&&lastFocus&&document.contains(lastFocus))lastFocus.focus();cb&&cb()};
   if(!canMove())return done();
   const a=s.animate(ZOOM_OUT_KF,{duration:ZOOM_OUT+40,easing:"ease-in"});
   a.onfinish=done;
@@ -2018,6 +2018,19 @@ function applyScroll(){
   }
 }
 
+/* Docking search: when the hero's search field reaches the top it docks under the app bar (same size and shape as the hero's
+   bottom edge, so the hand-off is invisible), then compacts over the next 40 px: field 56 to 44, panel padding 24 to 12, shadow in */
+function dockSearch(y){
+  const D=$("#dock"),hs=$(".top .hero #hero-search",view);if(!D)return;
+  if(y<0||!hs||!$("#search").hidden){if(!D.hidden){D.hidden=true;$("#appbar").classList.remove("docked");if(hs)hs.style.visibility=""}return}
+  const s=layoutTop(hs)-y,on=s<=8;
+  if(on&&!D.firstChild)D.innerHTML=`<button class="search-entry dock-search" data-action="open-search" aria-haspopup="dialog" aria-label="Search doctors, locations, and more">${ic("search")}<span aria-hidden="true">Doctors, locations, and more</span></button>`;
+  if(on!==!D.hidden){D.hidden=!on;hs.style.visibility=on?"hidden":"";$("#appbar").classList.toggle("docked",on)}
+  if(!on)return;
+  const c=canMove()?Math.min(1,Math.max(0,(8-s)/40)):1,e=c*c*(3-2*c);
+  D.style.setProperty("--dock-h",(56-12*e).toFixed(1)+"px");D.style.setProperty("--dock-pb",(24-12*e).toFixed(1)+"px");D.style.setProperty("--dock-sh",(.2*e).toFixed(3));
+}
+
 /* Per-frame scroll effects */
 let scrollRaf=0;
 function onScroll(){
@@ -2031,10 +2044,14 @@ function onScroll(){
       /* The Find Care heading scrolls with its search field (no drift); it only fades while it slides under the top edge */
       if(copy){copy.style.transform="";const ct=layoutTop(copy),ch=copy.offsetHeight||1,k=(y-ct)/ch;copy.style.opacity=move&&k>0?Math.max(0,1-k).toFixed(3):""}
       if(au)au.style.transform=move?`translate3d(0,${(yy*.5).toFixed(1)}px,0)`:"";
+      /* Alerts recede as they slide under the top edge */
+      $$(".top>.alerts>*",view).forEach(a=>{const k=Math.min(1,Math.max(0,(y-layoutTop(a))/Math.max(1,a.offsetHeight)));a.style.opacity=move&&k>0?(1-.8*k).toFixed(3):"";a.style.transform=move&&k>0?`scale(${(1-.04*k).toFixed(4)})`:""});
+      dockSearch(y);
       const vh=view.clientHeight;
       $$(".campaign",view).forEach(c=>{const off=(layoutTop(c)-y-vh/2);const s1=$(".shape1",c),s2=$(".shape2",c);
         if(s1)s1.style.transform=move?`translate3d(0,${(off*-.12).toFixed(1)}px,0)`:"";if(s2)s2.style.transform=move?`translate3d(0,${(off*.08).toFixed(1)}px,0)`:""});
     }
+    if(t!=="home")dockSearch(-1);
     if(t==="profile"){
       const pid=$(".p-id",view),av=$(".p-id .avatar",view),yy=Math.min(Math.max(y,0),200);
       if(pid){pid.style.transform=move?`translate3d(0,${(yy*.3).toFixed(1)}px,0)`:"";pid.style.opacity=move?Math.max(0,1-yy/160).toFixed(3):""}
