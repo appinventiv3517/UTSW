@@ -350,20 +350,19 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .search-entry .ic{color:var(--c-blue)}
 .search-entry:active{transform:scale(.98)}
 /* ---------- Signed in ---------- */
-/* Next visit card: status, time, who and where, two equal actions */
-.nv{padding:var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-16)}
-.nv-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);min-height:24px}
-.nv-head .tag{padding:var(--sp-4) var(--sp-8) var(--sp-4) var(--sp-4)}
-.nv-when{display:flex;flex-direction:column;gap:var(--sp-4)}
-.nv-when h2{font-size:var(--fs-24);line-height:var(--lh-24);font-weight:700;color:var(--c-blue);letter-spacing:-.01em}
-.nv-when p{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text-2)}
-.nv-rows{display:flex;flex-direction:column;gap:var(--sp-12);padding-top:var(--sp-16);box-shadow:inset 0 1px 0 var(--c-border)}
-.nv-row{display:flex;align-items:center;gap:var(--sp-12);min-width:0}
-.nv-row .rt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.nv-row .rt b{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:600;color:var(--c-text)}
-.nv-row .rt span{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text-2)}
-.nv-btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-12)}
-.nv-btns .btn{width:100%;justify-content:center}
+/* Next visit card: one glance – time block, visit, clinician, place, status, and a directions button */
+.nvc{position:relative;display:flex;align-items:stretch}
+.nvc-main{flex:1;min-width:0;display:flex;gap:var(--sp-16);align-items:stretch;padding:var(--sp-16) 72px var(--sp-16) var(--sp-16);border:0;background:transparent;text-align:left;font:inherit;color:var(--c-text);cursor:pointer;border-radius:inherit}
+.nvc-time{flex:none;width:72px;border-radius:var(--r-12);background:var(--c-brand);color:var(--c-on-blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:var(--sp-8) 0}
+.nvc-day{font-size:var(--fs-12);line-height:var(--lh-12);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-on-blue-2)}
+.nvc-time b{font-size:var(--fs-24);line-height:var(--lh-24);font-weight:700;letter-spacing:-.01em}
+.nvc-ap{font-size:var(--fs-12);line-height:var(--lh-12);font-weight:600;color:var(--c-on-blue-2)}
+.nvc-info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.nvc-info b{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:700;color:var(--c-blue)}
+.nvc-info>span:not(.tag){font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nvc-info .tag{margin-top:var(--sp-8);padding:var(--sp-4) var(--sp-8) var(--sp-4) var(--sp-4)}
+.nvc-go{position:absolute;right:var(--sp-16);bottom:var(--sp-16);width:44px;height:44px;border-radius:50%;border:0;background:var(--c-ctl);color:var(--c-on-blue);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,30,60,.2)}
+.nvc-go:active{transform:scale(.94)}
 .ab-me{width:44px;height:44px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
 .ab-me .avatar{box-shadow:0 0 0 2px var(--c-on-blue-line)}
 .avatar.me-av{background:#00A9E0;color:#FFFFFF}

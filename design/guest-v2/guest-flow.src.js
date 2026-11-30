@@ -301,17 +301,14 @@ const apptWhen=a=>`${a.day?a.day+", ":""}${a.date.replace(/^\w+, /,"")} · ${a.t
 const checkTag=a=>a.kind==="video"?`<span class="tag">${ic("videocam",16)}Video visit</span>`:a.checkin==="done"?`<span class="tag yes">${icf("check_circle",16)}Checked in online</span>`:`<span class="tag">${ic("event_available",16)}eCheck-in open</span>`;
 const meAvatar=(sz=40)=>`<span class="avatar av-${sz} a1 me-av" aria-hidden="true">${ME.init}</span>`;
 
-function nextVisitCard(){const a=APPTS[0],p=PBY[a.prov],l=LOCS[a.loc];
+function nextVisitCard(){const a=APPTS[0],p=PBY[a.prov],l=LOCS[a.loc],[hm,ap]=a.time.split(" ");
   const status=a.checkin==="done"?`<span class="tag yes">${icf("check_circle",16)}Checked in</span>`:`<span class="tag">${ic("event_available",16)}eCheck-in open</span>`;
-  return `<section class="mod rise" style="--i:0" aria-labelledby="h-next"><div class="card nv">
-    <div class="nv-head"><span class="eyebrow">Your next visit</span>${status}</div>
-    <div class="nv-when"><h2 id="h-next">${a.day?a.day+", ":""}${a.time}</h2><p>Arrive by ${a.arrive}</p></div>
-    <div class="nv-rows">
-      <div class="nv-row">${avatar(p,40)}<span class="rt"><b>${esc(name(p))}</b><span>${a.dept} ${a.type.toLowerCase()}</span></span></div>
-      <div class="nv-row">${well("location_on")}<span class="rt"><b>${esc(l.n)}</b><span>Suite ${ROOMS[a.room].suite}, Floor 2</span></span></div>
-    </div>
-    <div class="nv-btns"><button class="btn btn-primary btn-sm" data-action="push" data-v="wayfinding" data-to="${a.loc}">${ic("directions",20)}<span>Get directions</span></button>
-      <button class="btn btn-secondary btn-sm" data-action="appt" data-id="${a.id}"><span>Visit details</span></button></div>
+  return `<section class="mod rise" style="--i:0" aria-labelledby="h-next"><h2 class="sr-only" id="h-next">Your next visit</h2><div class="card nvc">
+    <button class="nvc-main" data-action="appt" data-id="${a.id}" aria-label="${a.day||a.date} at ${a.time}: ${a.dept} visit with ${esc(name(p))}, ${esc(l.n)}, Suite ${ROOMS[a.room].suite}. ${a.checkin==="done"?"Checked in.":""} Visit details">
+      <span class="nvc-time" aria-hidden="true"><span class="nvc-day">${a.day||a.date.split(",")[0]}</span><b>${hm}</b><span class="nvc-ap">${ap}</span></span>
+      <span class="nvc-info" aria-hidden="true"><b>${a.dept} visit</b><span>${esc(name(p))}</span><span>${esc(l.n.replace(" University Hospital",""))} · Suite ${ROOMS[a.room].suite}</span>${status}</span>
+    </button>
+    <button class="nvc-go" data-action="push" data-v="wayfinding" data-to="${a.loc}" aria-label="Get directions to ${esc(l.n)}">${ic("directions")}</button>
   </div></section>`}
 function forYou(){
   return `<section class="mod rise" style="--i:1" aria-labelledby="h-foryou"><div class="mod-head"><h2 class="sec-h" id="h-foryou">For you</h2><span class="fine">From your MyChart record</span></div>
