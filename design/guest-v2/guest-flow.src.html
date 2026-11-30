@@ -349,9 +349,6 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .search-entry{display:flex;align-items:center;gap:var(--sp-12);min-height:56px;padding-inline:var(--sp-16);border-radius:var(--r-full);border:0;background:var(--c-surface);color:var(--c-text-2);cursor:pointer;text-align:left;box-shadow:0 2px 8px rgba(0,20,40,.2);transition:transform var(--dur-fast) var(--ease-std);width:100%}
 .search-entry .ic{color:var(--c-blue)}
 .search-entry:active{transform:scale(.98)}
-.dock{position:absolute;left:0;right:0;top:0;z-index:4;background:var(--c-brand);padding:var(--sp-8) var(--sp-16) var(--dock-pb,24px);border-radius:0 0 var(--r-24) var(--r-24);box-shadow:0 8px 24px rgba(0,30,60,var(--dock-sh,0))}
-.dock .search-entry{min-height:var(--dock-h,56px)}
-.dock .search-entry:focus-visible{outline-color:var(--c-on-blue);outline-offset:3px}
 .hero .search-entry:focus-visible{outline-color:var(--c-on-blue);outline-offset:3px;border-radius:var(--r-full)}
 
 .alerts{display:flex;flex-direction:column;gap:var(--sp-12);padding:var(--sp-12) var(--sp-16) 0;background:var(--c-brand)}
@@ -898,7 +895,6 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .view.lift{box-shadow:-16px 0 32px rgba(0,20,40,.14);z-index:2}
 .appbar{transition:box-shadow 300ms var(--ease-std)}
 .appbar.scrolled{box-shadow:0 8px 24px rgba(0,30,60,.2)}
-.appbar.scrolled.docked{box-shadow:none}
 .appbar .ttl{position:relative;display:block}
 .appbar .ttl .t2{position:absolute;left:0;right:0;top:0;opacity:0;transform:translate3d(0,16px,0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appbar .ttl .t1,.appbar .ttl .t2{transition:opacity 260ms var(--ease-std),transform 360ms var(--ease-ios)}
@@ -1161,7 +1157,6 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
           <header class="appbar on-blue" id="appbar"></header>
           <div class="views" id="views">
             <main class="view" id="view" tabindex="-1"></main>
-            <div class="dock" id="dock" hidden></div>
           </div>
           <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
           <div class="homebar" aria-hidden="true"></div>
