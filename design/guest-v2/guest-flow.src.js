@@ -459,7 +459,7 @@ let compFocus=null,compT=0;
 function mountComp(first){
   const C=$("#comp"),h=$("#comp .m3-host");if(!h||C.hidden||!M3.ok())return;
   const d=compData(),g=$(".comp-guide",C),f=$(".comp-foot",C),r=el=>{const o=el.offsetParent===C?[0,0]:[el.offsetParent.offsetLeft,el.offsetParent.offsetTop],x=el.offsetLeft+o[0],y=el.offsetTop+o[1];return [x-6,y-6,x+el.offsetWidth+6,y+el.offsetHeight+6]};
-  const spec={plan:"lv1",routes:d.route?[[d.path]]:[],you:d.path[0],head:d.face,flag:d.route?d.path[1]:null,dest:compSel&&ROOMS[compSel].floor===1?compSel:null,mode:"follow",span:165,ph:.86,labelsTab:true,avatar:1,face:d.face};
+  const spec={plan:"lv1",routes:d.route?[[d.path]]:[],you:d.path[0],head:d.face,flag:d.route?d.path[1]:null,dest:compSel&&ROOMS[compSel].floor===1?compSel:null,mode:"follow",span:165,ph:.86,labelsTab:true,pinNames:true,avatar:1,face:d.face};
   M3.mount(h,spec,{top:g.offsetTop+g.offsetHeight+12,bottom:C.clientHeight-f.offsetTop+8,avoid:[r($(".comp-x",C)),r($(".comp-go",C))],animate:true,force:true,intro:!!first});
   clearTimeout(compT);if(rm()||!d.to)return;
   const x0=d.path[0][0],x1=d.path[1][0],len=Math.abs(x1-x0);
@@ -1405,7 +1405,7 @@ const M3 = (() => {
     const hi = s.cat ? CAT_MATCH[s.cat] : null;
     roomsOn(s.plan).forEach(r => {
       const cy = r.side === 'n' ? 50 : 150, isDest = s.dest === r.id;
-      if (r.ic || r.kind === 'core') out.push({ p: [r.cx, cy], y: 12, html: `<span class="m3-b">${m3i(r.ic || 'elevator', 20)}</span>`, cls: 'm3-badge' + (hi && hi(r) ? ' hi' : ''), aria: `${r.name}, ${PLACES[r.b].short}, Floor ${r.floor}`, room: r.id, pri: hi && hi(r) ? 3 : 1 });
+      if (r.ic || r.kind === 'core') out.push({ p: [r.cx, cy], y: 12, html: `<span class="m3-b">${m3i(r.ic || 'elevator', 20)}</span>${s.pinNames ? `<span class="m3-n">${r.name}</span>` : ''}`, cls: 'm3-badge' + (s.pinNames ? ' named' : '') + (hi && hi(r) ? ' hi' : ''), aria: `${r.name}, ${PLACES[r.b].short}, Floor ${r.floor}`, room: r.id, pri: hi && hi(r) ? 3 : 1 });
       else if (r.kind === 'dept') out.push({ p: [r.cx, cy], y: 14, html: `<span class="m3-dot"></span><span><b>${r.name}</b><small>Suite ${r.suite}</small></span>`, cls: 'm3-call' + (isDest ? ' dest' : '') + (hi && hi(r) ? ' hi' : ''), aria: `${r.name}, Suite ${r.suite}, Floor ${r.floor}`, room: r.id, pri: isDest ? 4 : 2 });
     });
     return out;

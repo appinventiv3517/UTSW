@@ -354,20 +354,24 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .comp.open{opacity:1;transform:none}
 .comp-map{position:absolute;inset:0;background:radial-gradient(circle,var(--c-pastel) 1.6px,transparent 1.8px) 0 0/22px 22px,var(--c-bg)}
 .comp .comp-m3{position:absolute;inset:0;height:auto;background:transparent}
-.comp-guide{position:absolute;left:var(--sp-16);top:var(--sp-16);width:min(272px,calc(100% - 112px));padding:var(--sp-16) var(--sp-16) var(--sp-12);border-radius:var(--r-24);box-shadow:0 16px 40px rgba(0,30,60,.18);z-index:2;display:flex;flex-direction:column;gap:var(--sp-8)}
-.comp-guide .eyebrow{color:var(--c-blue)}
-.comp-guide h2{font-size:var(--fs-20);line-height:var(--lh-20);font-weight:700;color:var(--c-text)}
-.comp-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-12)}
-.comp-steps li{display:flex;gap:var(--sp-12);align-items:flex-start}
-.comp-steps .cs-ic{flex:none;width:24px;height:24px;display:grid;place-items:center;color:var(--c-border-strong)}
+.comp-guide{position:absolute;left:var(--sp-16);top:var(--sp-16);width:min(232px,calc(100% - 100px));padding:var(--sp-12) var(--sp-12) var(--sp-12) var(--sp-12);border-radius:var(--r-16);box-shadow:0 12px 32px rgba(0,30,60,.16);z-index:2;display:flex;flex-direction:column;gap:var(--sp-8)}
+.comp-guide .eyebrow{color:var(--c-blue);font-size:11px;line-height:14px}
+.comp-guide h2{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:700;color:var(--c-text);margin-top:-4px}
+.comp-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-8)}
+.comp-steps li{display:flex;gap:var(--sp-8);align-items:flex-start}
+.comp-steps .cs-ic{flex:none;width:20px;height:20px;display:grid;place-items:center;color:var(--c-border-strong)}
+.comp-steps .cs-ic .ic{width:18px;height:18px}
 .comp-steps .cs-done .cs-ic{color:#43B02A}
 .comp-steps .cs-now .cs-ic{color:var(--c-blue)}
-.comp-steps .rt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.comp-steps .rt b{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:600;color:var(--c-text)}
+.comp-steps .rt{display:flex;flex-direction:column;gap:0;min-width:0}
+.comp-steps .rt b{font-size:var(--fs-14);line-height:20px;font-weight:600;color:var(--c-text)}
 .comp-steps .rt span{font-size:var(--fs-12);line-height:var(--lh-12);color:var(--c-text-2)}
+.comp-steps .cs-done .rt>span,.comp-steps .cs-todo .rt>span{display:none}
+.comp-steps .cs-done .rt b{font-weight:500;color:var(--c-text-2)}
 .comp-steps .cs-now .rt b{color:var(--c-blue)}
-.comp-steps .cs-todo .rt b{color:var(--c-text-2)}
-.comp-live{display:flex;align-items:center;gap:var(--sp-8);margin-top:var(--sp-4);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-12);background:var(--c-tint);font-size:var(--fs-14);line-height:var(--lh-14);font-weight:600;color:var(--c-blue)}
+.comp-steps .cs-todo .rt b{color:var(--c-text-2);font-weight:500}
+.comp-live{display:flex;align-items:center;gap:var(--sp-4);margin:0;padding:var(--sp-4) var(--sp-8);border-radius:var(--r-8);background:var(--c-tint);font-size:var(--fs-12);line-height:var(--lh-12);font-weight:600;color:var(--c-blue)}
+.comp-live .ic{width:18px;height:18px}
 .comp-acts{position:absolute;right:var(--sp-16);top:var(--sp-16);display:flex;flex-direction:column;align-items:center;gap:var(--sp-16);z-index:3}
 .comp-x{width:44px;height:44px;border-radius:50%;border:0;background:var(--c-surface);color:var(--c-text);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,30,60,.18)}
 .comp-go{width:60px;height:60px;border-radius:50%;border:0;background:var(--c-surface);color:var(--c-blue);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,30,60,.2)}
@@ -1181,6 +1185,8 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .m3-badge{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .m3-b{width:30px;height:30px;border-radius:50%;background:var(--c-ctl);color:#FFFFFF;display:grid;place-items:center;box-shadow:0 0 0 2px #FFFFFF,0 4px 10px rgba(16,38,60,.3)}
 .m3-b .ic{width:18px;height:18px}
+.m3-badge.named{width:auto;height:36px;display:flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;border-radius:var(--r-full);background:var(--c-surface);box-shadow:0 4px 12px rgba(16,38,60,.22);font:inherit;font-size:var(--fs-12);line-height:16px;font-weight:600;color:var(--c-text);white-space:nowrap}
+.m3-badge.named .m3-b{box-shadow:none}
 .m3-fl{display:inline-flex;align-items:center;min-height:24px;padding:0 var(--sp-8);border-radius:var(--r-full);background:var(--c-surface);color:var(--c-text);font-size:var(--fs-12);line-height:var(--lh-12);font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(16,38,60,.18)}
 .m3-fl.you{background:var(--c-ctl);color:var(--c-on-blue)}
 .m3-fl.dest{box-shadow:0 0 0 2px var(--c-blue),0 2px 8px rgba(16,38,60,.18)}
@@ -1882,7 +1888,7 @@ let compFocus=null,compT=0;
 function mountComp(first){
   const C=$("#comp"),h=$("#comp .m3-host");if(!h||C.hidden||!M3.ok())return;
   const d=compData(),g=$(".comp-guide",C),f=$(".comp-foot",C),r=el=>{const o=el.offsetParent===C?[0,0]:[el.offsetParent.offsetLeft,el.offsetParent.offsetTop],x=el.offsetLeft+o[0],y=el.offsetTop+o[1];return [x-6,y-6,x+el.offsetWidth+6,y+el.offsetHeight+6]};
-  const spec={plan:"lv1",routes:d.route?[[d.path]]:[],you:d.path[0],head:d.face,flag:d.route?d.path[1]:null,dest:compSel&&ROOMS[compSel].floor===1?compSel:null,mode:"follow",span:165,ph:.86,labelsTab:true,avatar:1,face:d.face};
+  const spec={plan:"lv1",routes:d.route?[[d.path]]:[],you:d.path[0],head:d.face,flag:d.route?d.path[1]:null,dest:compSel&&ROOMS[compSel].floor===1?compSel:null,mode:"follow",span:165,ph:.86,labelsTab:true,pinNames:true,avatar:1,face:d.face};
   M3.mount(h,spec,{top:g.offsetTop+g.offsetHeight+12,bottom:C.clientHeight-f.offsetTop+8,avoid:[r($(".comp-x",C)),r($(".comp-go",C))],animate:true,force:true,intro:!!first});
   clearTimeout(compT);if(rm()||!d.to)return;
   const x0=d.path[0][0],x1=d.path[1][0],len=Math.abs(x1-x0);
@@ -2828,7 +2834,7 @@ const M3 = (() => {
     const hi = s.cat ? CAT_MATCH[s.cat] : null;
     roomsOn(s.plan).forEach(r => {
       const cy = r.side === 'n' ? 50 : 150, isDest = s.dest === r.id;
-      if (r.ic || r.kind === 'core') out.push({ p: [r.cx, cy], y: 12, html: `<span class="m3-b">${m3i(r.ic || 'elevator', 20)}</span>`, cls: 'm3-badge' + (hi && hi(r) ? ' hi' : ''), aria: `${r.name}, ${PLACES[r.b].short}, Floor ${r.floor}`, room: r.id, pri: hi && hi(r) ? 3 : 1 });
+      if (r.ic || r.kind === 'core') out.push({ p: [r.cx, cy], y: 12, html: `<span class="m3-b">${m3i(r.ic || 'elevator', 20)}</span>${s.pinNames ? `<span class="m3-n">${r.name}</span>` : ''}`, cls: 'm3-badge' + (s.pinNames ? ' named' : '') + (hi && hi(r) ? ' hi' : ''), aria: `${r.name}, ${PLACES[r.b].short}, Floor ${r.floor}`, room: r.id, pri: hi && hi(r) ? 3 : 1 });
       else if (r.kind === 'dept') out.push({ p: [r.cx, cy], y: 14, html: `<span class="m3-dot"></span><span><b>${r.name}</b><small>Suite ${r.suite}</small></span>`, cls: 'm3-call' + (isDest ? ' dest' : '') + (hi && hi(r) ? ' hi' : ''), aria: `${r.name}, Suite ${r.suite}, Floor ${r.floor}`, room: r.id, pri: isDest ? 4 : 2 });
     });
     return out;
