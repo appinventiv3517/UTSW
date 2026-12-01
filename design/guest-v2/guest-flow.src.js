@@ -410,9 +410,53 @@ function viewMyChartHub(){
    <section class="grp" aria-labelledby="mh-m"><h2 class="sec-h" id="mh-m">In MyChart</h2><div class="card list">
      ${[["chat","Messages"],["labs","Test results"],["medication","Medications"],["credit_card","Billing"],["calendar_month","Visit history"],["health_and_safety","Health summary"]].map(([g,l])=>`<button class="row" data-action="toast" data-kind="out" data-msg="Opens MyChart: ${l}">${well(g)}<span class="rt"><b>${l}</b>${MC_BADGE[l]?`<span>${MC_BADGE[l]}</span>`:""}</span>${MC_BADGE[l]&&MC_BADGE[l].includes("new")?`<span class="new-pill">${MC_BADGE[l].split(" ")[0]}</span>`:ic("open_in_new",20)}</button>`).join("")}</div></section>
    <p class="fine">Visits, messages, results, and billing come from MyChart. Sample data.</p></div>`}
-function signIn(){S.auth=true;Object.keys(S.stacks).forEach(k=>S.stacks[k].splice(1));renderTabbar()}
+function signIn(){S.compSeen=false;S.auth=true;Object.keys(S.stacks).forEach(k=>S.stacks[k].splice(1));renderTabbar()}
 function signOut(){S.auth=false;Object.keys(S.stacks).forEach(k=>S.stacks[k].splice(1));renderTabbar();syncControls()}
 let sysCb=null;
+
+/* ---------- 3D companion: opens when you arrive at a facility (guest and signed in); × turns it off, the menu turns it back on ---------- */
+S.comp=store.get("companion",true);S.compSeen=false;
+function compData(){const a=APPTS[0],p=PBY[a.prov],e=GEO.elev;
+  if(S.auth)return {path:[GEO.you,[e,100]],route:true,face:[e,100],to:"Elevator B",
+    steps:[["done","Confirm appointment",`Today, ${a.time}`],["done","Fill out forms","eCheck-in finished"],["now",`Navigate to Suite ${ROOMS[a.room].suite}`,"Elevator B to Floor 2"],["todo","Rate your doctor","After your visit"]],
+    who:`${avatar(p,48)}<span class="rt"><span class="comp-rate">${icf("star",16)}<b>${avail(p).rating.toFixed(1)}</b></span><b>${esc(name(p))}</b><span>Your doctor today · Suite ${ROOMS[a.room].suite}, Floor 2</span></span>`};
+  return {path:[GEO.you,[122,100]],route:false,face:[122,100],to:null,
+    steps:[["done","You’ve arrived",esc(LOCS[GEO.fac].n)],["now","Head down the main hall","Café, pharmacy, and elevators ahead"],["todo","Pick where you’re going","Tap the arrow for 3D directions"]],
+    who:`${well("support_agent",48)}<span class="rt"><b>Information desk</b><span>Floor 1 · right behind you · ask for help any time</span></span>`};
+}
+function compHTML(){const d=compData(),mark={done:icf("check_circle",20),now:ic("radio_button_unchecked",20),todo:ic("radio_button_unchecked",20)};
+  return `<div class="comp-map"><div class="m3-box comp-m3"><div class="m3-host" role="img" aria-label="3D map of ${esc(LOCS[GEO.fac].n)}, Floor 1, with you walking${d.to?` to ${d.to}`:""}"></div></div></div>
+   <div class="card comp-guide"><span class="eyebrow">3D companion</span><h2 id="comp-t">Step-by-step guide</h2>
+     <ol class="comp-steps">${d.steps.map(([st,t,s])=>`<li class="cs-${st}"><span class="cs-ic" aria-hidden="true">${mark[st]}</span><span class="rt"><b>${t}</b><span>${s}</span></span>${st==="done"?`<span class="sr-only">, done</span>`:st==="now"?`<span class="sr-only">, now</span>`:""}</li>`).join("")}</ol>
+     ${d.to?`<p class="comp-live" id="comp-live" aria-live="polite">${ic("directions_walk",24)}<span>About ${Math.round((d.path[1][0]-d.path[0][0])*1.1)} ft to ${d.to}</span></p>`:""}</div>
+   <button class="comp-x" data-action="comp-close" aria-label="Close 3D companion and turn it off">${ic("close")}</button>
+   <button class="comp-go" data-action="comp-go" aria-label="${S.auth?"Start 3D directions to your visit":"Choose where you’re going"}">${icf("navigation")}</button>
+   <div class="card comp-who">${d.who}</div>`;
+}
+function openCompanion(){
+  const C=$("#comp");if(!C||!C.hidden)return;S.compSeen=true;compFocus=document.activeElement;
+  C.innerHTML=compHTML();C.hidden=false;setInert(true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{C.classList.add("open");mountComp()}));
+  setTimeout(()=>$("#comp-t")?.focus(),rm()?0:80);
+  sayPolite(S.auth?"3D companion. You’re at Lakeview University Hospital for your 2:30 p.m. visit.":"3D companion. You’re at Lakeview University Hospital.");
+}
+let compFocus=null,compT=0;
+function mountComp(){
+  const C=$("#comp"),h=$("#comp .m3-host");if(!h||C.hidden||!M3.ok())return;
+  const d=compData(),g=$(".comp-guide",C),w=$(".comp-who",C),r=el=>[el.offsetLeft-6,el.offsetTop-6,el.offsetLeft+el.offsetWidth+6,el.offsetTop+el.offsetHeight+6];
+  const spec={plan:"lv1",routes:d.route?[[d.path]]:[],you:d.path[0],head:d.face,flag:d.route?d.path[1]:null,dest:null,mode:"follow",span:165,ph:.86,labelsTab:false,avatar:1,face:d.face};
+  M3.mount(h,spec,{top:g.offsetTop+g.offsetHeight+12,bottom:C.clientHeight-w.offsetTop+12,avoid:[r($(".comp-x",C)),r($(".comp-go",C))],animate:true,force:true,intro:true});
+  clearTimeout(compT);if(rm())return;
+  const len=d.path[1][0]-d.path[0][0];
+  compT=setTimeout(()=>{if(C.hidden)return;M3.walk(d.path,14000,t=>{const L=$("#comp-live span");if(L)L.textContent=t>=1?`You’re at ${d.to}`:`About ${Math.max(5,Math.round(len*(1-t)*1.1/5)*5)} ft to ${d.to}`})},2600);
+}
+function closeCompanion(off){
+  const C=$("#comp");if(!C||C.hidden)return;clearTimeout(compT);C.classList.remove("open");
+  if(off){S.comp=false;store.set("companion",false)}
+  setTimeout(()=>{C.hidden=true;C.innerHTML="";if($("#layer").hidden&&$("#search").hidden&&$("#drawer").hidden)setInert(false);geoMount();
+    if(compFocus&&document.contains(compFocus))compFocus.focus();
+    if(off)toast("3D companion is off. Turn it on again in the menu.","info")},rm()?0:320);
+}
 function sysConfirm(title,text,btns,cb){
   const L=$("#sys");L.className="sys-layer";L.innerHTML=`<span class="sys-tag" aria-hidden="true">Simulated iOS prompt</span><div class="sys-alert" role="alertdialog" aria-modal="true" aria-labelledby="sa-t" aria-describedby="sa-d">
     <div class="sa-txt"><h2 id="sa-t">${title}</h2><p id="sa-d">${text}</p></div>${btns.map(([v,l,bold])=>`<button data-sys="c-${v}"${bold?' style="font-weight:600"':""}>${l}</button>`).join("")}</div>`;
@@ -828,6 +872,7 @@ function viewMenu(){
      ${mrow("favorite","Favorites",favTotal()?`${favTotal()} saved on this device · also in the tab bar`:"Doctors and locations you save · also in the tab bar",`data-action="tab" data-tab="saved"`,CHEV)}
      ${mrow("location_on","Locations","Hospitals, clinics, and urgent care",`data-action="push" data-v="locations"`,CHEV)}
      ${mrow("directions","Wayfinding","Directions to and inside our buildings",`data-action="push" data-v="wayfinding"`,CHEV)}
+     <div class="row mn-sw">${well("view_in_ar")}<span class="rt" id="mn-comp-l"><b>3D companion</b><span>Opens when you arrive at a UTSW facility</span></span><label class="switch"><input type="checkbox" id="mn-comp" aria-labelledby="mn-comp-l" ${S.comp?"checked":""}><span></span></label></div>
      ${S.auth?mrow("person",`${ME.first} ${ME.last}`,"Your profile and MyChart account",`data-action="push" data-v="account"`,CHEV):mrow("login","Sign in to MyChart","Messages, test results, visits, and billing",`data-action="mychart"`,CHEV)}
      ${mrow("newspaper","MedBlog","Health news and tips from our experts",`data-action="push" data-v="medblog"`,CHEV)}</div></section>
    <section class="grp" aria-labelledby="mn-2"><h2 class="lbl-h" id="mn-2">Patients and visitors</h2><div class="card list">
@@ -1260,9 +1305,28 @@ const M3 = (() => {
       }
     });
   }
-  function youMarker(g, p, head, lift, k = 1) {
+  /* 3D companion: a simple low-poly person (faces +x; legs and arms swing while walking) */
+  function human() {
+    const hu = new THREE.Group(), skin = mat('#D9A27E', { roughness: .6 }), shirt = mat('#2D6CA6', { roughness: .5 }), pants = mat('#22313F', { roughness: .7 }), hair = mat('#2B1D14', { roughness: .8 }), shoe = mat('#14202B', { roughness: .6 });
+    const limb = (w, h, m, x, y, z, foot) => { const pv = new THREE.Group(); pv.position.set(x, y, z); const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), m); b.position.y = -h / 2; b.castShadow = true; pv.add(b);
+      if (foot) { const f = new THREE.Mesh(new THREE.BoxGeometry(w + 1.2, 1, w + .2), shoe); f.position.set(.6, -h + .5, 0); pv.add(f); } hu.add(pv); return pv; };
+    const lL = limb(1.7, 6.2, pants, 0, 6.6, -1.1, true), lR = limb(1.7, 6.2, pants, 0, 6.6, 1.1, true);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.5, 5.8, 18), shirt); torso.position.y = 9.4; torso.castShadow = true; hu.add(torso);
+    const aL = limb(1.2, 5.2, shirt, 0, 12, -3, false), aR = limb(1.2, 5.2, shirt, 0, 12, 3, false);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(2, 20, 16), skin); head.position.y = 14.4; head.castShadow = true; hu.add(head);
+    const hr = new THREE.Mesh(new THREE.SphereGeometry(2.12, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2.1), hair); hr.position.y = 14.55; hr.rotation.z = .25; hu.add(hr);
+    hu.userData.limbs = { lL, lR, aL, aR };
+    return hu;
+  }
+  function youMarker(g, p, head, lift, k = 1, av = false) {
     const P = pal, me = new THREE.Group(), [x, z] = W(...p);
     const halo = new THREE.Mesh(new THREE.RingGeometry(4.5, 9, 40), new THREE.MeshBasicMaterial({ color: P.you, transparent: true, opacity: .35, depthWrite: false })); halo.rotation.x = -Math.PI / 2; halo.userData.pulse = true; me.add(halo);
+    if (av) {
+      const hu = human(); me.add(hu); me.userData.human = hu;
+      me.scale.setScalar(k); me.position.set(x, lift + 0.5, z); g.add(me); youObj = me;
+      me.traverse(n => { if (n.material) { n.material.transparent = true; n.material.depthTest = false; n.renderOrder = n === halo ? 10 : 12; } });
+      return;
+    }
     if (head) { const cone = new THREE.Mesh(new THREE.CircleGeometry(24, 24, -0.42, 0.84), new THREE.MeshBasicMaterial({ color: P.you, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide })); cone.rotation.x = -Math.PI / 2; cone.position.y = 0.1; me.add(cone); me.userData.cone = cone; }
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 1.6, 32), mat('#FFFFFF', { roughness: .4 })); ring.position.y = 0.8; ring.castShadow = true; me.add(ring);
     const dotM = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 1.8, 32), new THREE.MeshStandardMaterial({ color: P.you, emissive: P.you, emissiveIntensity: .35, roughness: .3 })); dotM.position.y = 0.9; me.add(dotM);
@@ -1408,7 +1472,8 @@ const M3 = (() => {
       if (s.cat && s.plan !== 'campus') rings(dyn, roomsOn(s.plan).filter(CAT_MATCH[s.cat]).map(r => [r.cx, r.side === 'n' ? 50 : 150]), 0);
     }
     if (s.drive) { car(dyn, s.you); }
-    else if (s.you) youMarker(dyn, s.you, s.head, s.xray ? lv(s.youPlan || s.plan) : 0, s.xray ? 2.2 : s.mode === 'overview' || s.mode === '2d' ? 1.3 : 1);
+    else if (s.you) { youMarker(dyn, s.you, s.avatar ? null : s.head, s.xray ? lv(s.youPlan || s.plan) : 0, s.avatar ? 1.15 : s.xray ? 2.2 : s.mode === 'overview' || s.mode === '2d' ? 1.3 : 1, !!s.avatar);
+      if (s.avatar && s.face && youObj && youObj.userData.human) { const [x0, z0] = W(...s.you), [x1, z1] = W(...s.face); youObj.userData.human.rotation.y = -Math.atan2(z1 - z0, x1 - x0); } }
     makeLabels(s);
     frameCamera(s, !animate || S.rm);
     if (s.drive && animate && !S.rm) driveAlong(DRIVE[s.drive]);
@@ -1423,7 +1488,7 @@ const M3 = (() => {
     } else if (s.mode === 'follow' && s.you) {
       const [x, z] = W(...s.you), hd = s.head ? W(...s.head) : [x + 10, z], a = Math.atan2(hd[1] - z, hd[0] - x);
       const campus = s.plan === 'campus', ahead = campus ? 34 : 24;
-      Object.assign(want, { live: false, ahead, tx: x + Math.cos(a) * ahead, ty: 0, tz: z + Math.sin(a) * ahead, th: Math.atan2(-Math.cos(a), -Math.sin(a)), ph: campus ? 0.96 : 0.9, d: span(campus ? 300 : 190, 40), fov: 40 });
+      Object.assign(want, { live: false, ahead, tx: x + Math.cos(a) * ahead, ty: 0, tz: z + Math.sin(a) * ahead, th: Math.atan2(-Math.cos(a), -Math.sin(a)), ph: s.ph || (campus ? 0.96 : 0.9), d: span(s.span || (campus ? 300 : 190), 40), fov: 40 });
     } else if (s.mode === 'xray' || s.mode === 'stack') {
       const top = levelOf(s, s.stack[s.stack.length - 1]);
       Object.assign(want, { live: false, tx: 4, ty: top * 0.47, tz: 0, th: -0.36, ph: 1.15, d: span(510, 38), fov: 38 });
@@ -1456,10 +1521,13 @@ const M3 = (() => {
     tweens = tweens.filter(tw => { tw.t0 = tw.t0 || now; const t = Math.min(1, (now - tw.t0) / tw.dur); tw.f(t); if (t >= 1) { tw.done && tw.done(); return false; } return true; });
     // drive and walk animations
     if (anims.drive && carObj) { const A = anims.drive, t = Math.min(1, (now - A.t0) / A.dur), q = along(A.pts, A.total * ease(t)); const [x, z] = W(...q.p); carObj.position.set(x, 0, z); carObj.rotation.y = -q.a; if (t >= 1) anims.drive = null; }
-    if (anims.walk && youObj) { const A = anims.walk, t = Math.min(1, (now - A.t0) / A.dur), q = along(A.pts, A.total * t); const [x, z] = W(...q.p); youObj.position.x = x; youObj.position.z = z; if (youObj.userData.cone) youObj.userData.cone.rotation.z = -q.a; if (A.follow) { const a = q.a, k = want.ahead || 22; want.tx = x + Math.cos(a) * k; want.tz = z + Math.sin(a) * k; want.th = Math.atan2(-Math.cos(a), -Math.sin(a)); if (want.live) { want.ex = x - Math.cos(a) * 6; want.ez = z - Math.sin(a) * 6; want.lx = x + Math.cos(a) * 80; want.lz = z + Math.sin(a) * 80; } } A.onT && A.onT(t); if (t >= 1) { anims.walk = null; A.done && A.done(); } }
+    if (anims.walk && youObj) { const A = anims.walk, t = Math.min(1, (now - A.t0) / A.dur), q = along(A.pts, A.total * t); const [x, z] = W(...q.p); youObj.position.x = x; youObj.position.z = z; if (youObj.userData.human) youObj.userData.human.rotation.y = -q.a; if (youObj.userData.cone) youObj.userData.cone.rotation.z = -q.a; if (A.follow) { const a = q.a, k = want.ahead || 22; want.tx = x + Math.cos(a) * k; want.tz = z + Math.sin(a) * k; want.th = Math.atan2(-Math.cos(a), -Math.sin(a)); if (want.live) { want.ex = x - Math.cos(a) * 6; want.ez = z - Math.sin(a) * 6; want.lx = x + Math.cos(a) * 80; want.lz = z + Math.sin(a) * 80; } } A.onT && A.onT(t); if (t >= 1) { anims.walk = null; A.done && A.done(); } }
     if (anims.ride && youObj) { const A = anims.ride, t = Math.min(1, (now - A.t0) / A.dur), e = ease(t); youObj.position.y = A.y0 + A.dy * e; A.onT && A.onT(t); if (t >= 1) { anims.ride = null; A.done && A.done(); } }
     // idle motion: pulse, flowing arrows, the pin bobbing (still under reduced motion)
     if (!S.rm) {
+      // the companion walks: legs and arms swing, a small bounce; standing still, it breathes
+      if (youObj && youObj.userData.human) { const Hm = youObj.userData.human, L = Hm.userData.limbs, mv = !!anims.walk, ph = now / 150, sw = mv ? Math.sin(ph) * .7 : 0;
+        L.lL.rotation.z = sw; L.lR.rotation.z = -sw; L.aL.rotation.z = -sw * .8; L.aR.rotation.z = sw * .8; Hm.position.y = mv ? Math.abs(Math.cos(ph)) * .5 : Math.sin(now / 900) * .12; }
       const k = (now % 1600) / 1600;
       if (dyn) dyn.traverse(n => { if (n.userData.pulse) { n.scale.setScalar(1 + k * 0.9); n.material.opacity = .45 * (1 - k); } if (n.userData.flow) n.userData.flow.offset.x -= dt * 0.0016; if (n.userData.flowY) n.userData.flowY.offset.y -= dt * 0.0012; if (n.userData.bob !== undefined) { n.position.y = n.userData.bob + Math.sin(now / 420) * 1.6; n.rotation.y += dt * 0.0012; } });
     }
@@ -1582,6 +1650,7 @@ function render(anim,opts={}){
   markScroll(view,!opts.instant&&anim!=="pop",anim?(anim==="fade"?120:200):0);onScroll();
   if(t.v==="profile"&&anim==="push")stagger($$(".p-id .stack>*,.p-hero .tags,.p-acts>*",view),220,50,12);
   if(t.v==="home"&&!S.heroDone){S.heroDone=true;heroIntro()}
+  if(t.v==="home"&&wfCtx()==="facility"&&S.comp&&!S.compSeen)setTimeout(()=>{if(top().v==="home"&&wfCtx()==="facility"&&S.comp&&!S.compSeen&&$("#ob").hidden&&$("#splash").hidden&&$("#sys").hidden)openCompanion()},rm()?0:600);
 }
 function rerenderKeep(animate){const y=view.scrollTop;render(null,{instant:!animate,scroll:y});onScroll()}
 
@@ -1971,6 +2040,8 @@ screen.addEventListener("click",e=>{
    case "mychart":if(S.auth){const go=()=>switchTab("mychart",true);if(!$("#layer").hidden)closeSheet(go);else go();break}if(!$("#layer").hidden)closeSheet(()=>openMyChart());else openMyChart();break;
    case "appt":push({v:"appt",id});break;
    case "article":push({v:"article",i:+el.dataset.i});break;
+   case "comp-close":closeCompanion(true);break;
+   case "comp-go":{const room=APPTS[0].room,me=S.auth;closeCompanion(false);setTimeout(()=>{if(me)geoNav(room);else push({v:"wayfinding"})},rm()?0:340);break}
    case "sign-out":sysConfirm("Sign out of UTSW MyCare?","You can keep using the app as a guest.",[["no","Cancel"],["out","Sign out",1]],v=>{if(v!=="out")return;closeDrawer(true);signOut();switchTab("home",true);toast("Signed out. You’re exploring as a guest.","info")});break;
    case "open-menu":openDrawer();break;
    case "ob-next":if(obIdx>=OB.length-1)finishOnboarding("home");else obGo(obIdx+1);break;
@@ -1985,6 +2056,7 @@ screen.addEventListener("click",e=>{
 });
 screen.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
+    if(!$("#comp").hidden&&$("#sys").hidden){closeCompanion(false);e.stopPropagation();return}
     if(!$("#sys").hidden){const c=$('[data-sys="cancel"]')||$('[data-sys="deny"]')||$('#sys [data-sys^="c-"]');if(c)c.click();e.stopPropagation();return}
     if(!$("#drawer").hidden){closeDrawer();e.stopPropagation();return}
     if(!$("#layer").hidden){closeSheet();e.stopPropagation()}else if(!$("#search").hidden)closeSearch();
@@ -2004,7 +2076,7 @@ $$(".seg").forEach(g=>g.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const k=g.dataset.ctl,v=b.dataset.v;
   if(k==="auth"){if(v==="in")signIn();else signOut();Object.keys(S.stacks).forEach(t=>S.stacks[t].splice(1));render("fade",{scroll:0});sayPolite(v==="in"?"Signed in as Alex Rivera":"Guest")}
   else if(k==="alerts"){S.alerts=+v;S.dismissed.clear();if(top().v==="home")rerenderKeep();const l=activeAlerts();if(l.length)sayAssert(`${l[0].label} alert: ${l[0].title}`)}
-  else if(k==="wf"){S.wf=v;if(v==="facility"&&S.perm!=="granted"){S.perm="granted";S.osAnswer="granted"}const t=top().v;if(t==="home"||t==="wayfinding")rerenderKeep();
+  else if(k==="wf"){S.wf=v;S.compSeen=false;if(v==="facility"&&S.perm!=="granted"){S.perm="granted";S.osAnswer="granted"}const t=top().v;if(t==="home"||t==="wayfinding")rerenderKeep();
     if(v!=="none")sayPolite(v==="facility"?"Showing: at a UTSW facility":"Showing: upcoming visit")}
   else if(k==="theme")setTheme(v);else if(k==="fw")S.fw=+v;else if(k==="ts")S.ts=+v;else if(k==="rm")setMotion(v==="1");
   else if(k==="perm"){S.perm=v;S.osAnswer=v==="denied"?"denied":null;if(v!=="granted"&&S.loc&&S.loc.kind==="gps")S.loc=null;rerenderAfterLoc()}
@@ -2034,6 +2106,7 @@ $("#cms").addEventListener("change",e=>{const c=e.target.closest("input[data-cms
 /* Jumps: set up a state from scratch */
 function reset(){
   if(S.auth)signOut();
+  S.compSeen=true;{const C=$("#comp");if(C&&!C.hidden){clearTimeout(compT);C.hidden=true;C.innerHTML="";C.classList.remove("open")}}
   if(!$("#sys").hidden){$("#sys").hidden=true;$("#sys").innerHTML="";$("#layer").removeAttribute("inert")}
   const Dr=$("#drawer");Dr.hidden=true;Dr.classList.remove("open");const Ob=$("#ob");Ob.hidden=true;Ob.innerHTML="";clearTimeout(spT);const Sp=$("#splash");Sp.hidden=true;Sp.innerHTML="";
   const L=$("#layer");L.hidden=true;L.classList.remove("open");sheetKind=null;const s=$("#search");s.hidden=true;s.classList.remove("open");setInert(false);
@@ -2077,6 +2150,8 @@ const JUMPS=[
  ["medblog","MedBlog, see all","Topic filter and story list",()=>{S.blogCat="All";S.blogMore=false;goTab("home");S.stacks.home.push({v:"medblog"});render("fade")}],
  ["saved","Favorites · Clinicians","Stored on this device",()=>{if(!S.saved.length){S.saved=["avery-morgan","priya-shah"];store.set("saved",S.saved);renderTabbar()}S.favSeg="providers";goTab("saved");render("fade")}],
  ["saved-locs","Favorites · Locations","Saved clinics and hospitals",()=>{if(!S.savedLocs.length){S.savedLocs=["L6","L1"];store.set("saved-locs",S.savedLocs);renderTabbar()}S.favSeg="locations";goTab("saved");render("fade")}],
+ ["comp-guest","3D companion (guest)","On arrival at a facility: you walk the main hall",()=>{S.comp=true;S.compSeen=false;S.wf="facility";S.perm="granted";S.osAnswer="granted";S.why="look";goTab("home");render("fade")}],
+ ["comp-me","3D companion (signed in)","On arrival for today’s visit: guide and your doctor",()=>{signIn();S.comp=true;S.wf="facility";S.perm="granted";S.osAnswer="granted";goTab("home");render("fade")}],
  ["me-login","Sign in (signed-in flow)","MyChart sign-in, Face ID offer, then Home",()=>{goTab("mychart");render("fade")}],
  ["me-home","Signed-in home","Greeting, next visit, for you, MyChart links",()=>{signIn();S.wf="none";goTab("home");render("fade")}],
  ["me-fac","Signed in at the facility","Today’s visit: where to go now, then next steps",()=>{signIn();S.wf="facility";S.perm="granted";S.osAnswer="granted";goTab("home");render("fade")}],
@@ -2403,7 +2478,12 @@ function closeDrawer(keepFocus){
 
 /* ---------- Boot ---------- */
 S.theme=store.get("theme","light");applyTheme();
-$("#drawer-body").addEventListener("change",e=>{if(e.target.name==="theme")setTheme(e.target.value)});
+$("#drawer-body").addEventListener("change",e=>{if(e.target.name==="theme")setTheme(e.target.value);
+  if(e.target.id==="mn-comp"){S.comp=e.target.checked;store.set("companion",S.comp);
+    if(!S.comp){toast("3D companion is off");return}
+    S.compSeen=false;
+    if(wfCtx()==="facility"){closeDrawer(true);setTimeout(()=>{if(top().v!=="home")switchTab("home",true);else openCompanion()},rm()?0:480)}
+    else toast("3D companion is on. It opens when you arrive at a UTSW facility.")}});
 view.addEventListener("change",e=>{if(e.target.name!=="favseg")return;S.favSeg=e.target.value;rerenderKeep(true);$(`#view input[name="favseg"][value="${S.favSeg}"]`)?.focus();
   sayPolite(S.favSeg==="locations"?`Saved locations, ${S.savedLocs.length}`:`Saved clinicians, ${S.saved.length}`)});
 $("#search-back").innerHTML=ico("arrow_back");syncSearchFilters();

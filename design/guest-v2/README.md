@@ -30,3 +30,15 @@ The patient (Alex Rivera) and appointments are sample data standing in for MyCha
 ## MedBlog article page
 
 Every MedBlog story (Home row, the MedBlog list, related stories) opens an article page in the app: topic art, category, title, date and read time, a short summary, key points, and a full-width **Read full article** button that opens the full article on the MedBlog website. Related stories follow. Summaries are sample text.
+
+## 3D companion (at a facility)
+
+When location puts you at a UTSW facility, a full-screen **3D companion** opens over Home, for guests and signed-in patients:
+
+- A 3D person stands where you are (in place of the blue dot) and walks the route; the camera follows behind and turns with you, and nearby places (café, elevators, chapel, information desk, rooms) stay labeled around you.
+- **Step-by-step guide** (top left). Signed in: ✓ Confirm appointment, ✓ Fill out forms, **Navigate to Suite 200**, Rate your doctor, with a live “About N ft to Elevator B” line. Guest: ✓ You’ve arrived, **Head down the main hall**, Pick where you’re going.
+- **Bottom card:** signed in, your doctor today (rating, suite and floor); guest, the information desk.
+- **Arrow button:** starts full 3D directions (signed in: to the visit; guest: Wayfinding).
+- **× closes it and turns it off.** Turn it back on with **Menu › 3D companion**; at a facility it opens right away. Back (Android) or Escape closes it without turning it off.
+
+Demo: the jumps **3D companion (guest)** and **3D companion (signed in)**, or sign in as `alex.facility` (also in the Android test build). The other facility jumps show Home itself, without the companion.

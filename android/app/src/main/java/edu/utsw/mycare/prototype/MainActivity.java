@@ -24,11 +24,11 @@ public class MainActivity extends Activity {
     private static final int BRAND = Color.parseColor("#004278");
     private static final int PAGE = Color.parseColor("#F7F8FA");
 
-    /* Back: close a pop-up (system prompt, menu, sheet, search) first, then go back a screen,
+    /* Back: close a pop-up (system prompt, 3D companion, menu, sheet, search) first, then go back a screen,
        then return to the Home tab; only on Home does back leave the app. */
     private static final String BACK_JS =
         "(function(){var q=function(s){return document.querySelector(s)};" +
-        "if(['#sys','#drawer','#layer','#search'].some(function(s){var e=q(s);return e&&!e.hidden})){" +
+        "if(['#sys','#comp','#drawer','#layer','#search'].some(function(s){var e=q(s);return e&&!e.hidden})){" +
         "q('#screen').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return 'h'}" +
         "if(q('#ob')&&!q('#ob').hidden)return 'x';" +
         "var b=q('#appbar [data-action=\"back\"]');if(b){b.click();return 'h'}" +

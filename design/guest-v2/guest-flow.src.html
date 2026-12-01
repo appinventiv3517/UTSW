@@ -349,6 +349,38 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .search-entry{display:flex;align-items:center;gap:var(--sp-12);min-height:56px;padding-inline:var(--sp-16);border-radius:var(--r-full);border:0;background:var(--c-surface);color:var(--c-text-2);cursor:pointer;text-align:left;box-shadow:0 2px 8px rgba(0,20,40,.2);transition:transform var(--dur-fast) var(--ease-std);width:100%}
 .search-entry .ic{color:var(--c-blue)}
 .search-entry:active{transform:scale(.98)}
+/* ---------- 3D companion ---------- */
+.comp{position:absolute;inset:var(--status-h) 0 0 0;z-index:9;background:var(--c-bg);opacity:0;transform:scale(.98);transition:opacity 240ms ease-out,transform 420ms cubic-bezier(0.32,0.72,0,1);overflow:hidden}
+.comp.open{opacity:1;transform:none}
+.comp-map{position:absolute;inset:0;background:radial-gradient(circle,var(--c-pastel) 1.6px,transparent 1.8px) 0 0/22px 22px,var(--c-bg)}
+.comp .comp-m3{position:absolute;inset:0;height:auto;background:transparent}
+.comp-guide{position:absolute;left:var(--sp-16);top:var(--sp-16);width:min(272px,calc(100% - 112px));padding:var(--sp-16) var(--sp-16) var(--sp-12);border-radius:var(--r-24);box-shadow:0 16px 40px rgba(0,30,60,.18);z-index:2;display:flex;flex-direction:column;gap:var(--sp-8)}
+.comp-guide .eyebrow{color:var(--c-blue)}
+.comp-guide h2{font-size:var(--fs-20);line-height:var(--lh-20);font-weight:700;color:var(--c-text)}
+.comp-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-12)}
+.comp-steps li{display:flex;gap:var(--sp-12);align-items:flex-start}
+.comp-steps .cs-ic{flex:none;width:24px;height:24px;display:grid;place-items:center;color:var(--c-border-strong)}
+.comp-steps .cs-done .cs-ic{color:#43B02A}
+.comp-steps .cs-now .cs-ic{color:var(--c-blue)}
+.comp-steps .rt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.comp-steps .rt b{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:600;color:var(--c-text)}
+.comp-steps .rt span{font-size:var(--fs-12);line-height:var(--lh-12);color:var(--c-text-2)}
+.comp-steps .cs-now .rt b{color:var(--c-blue)}
+.comp-steps .cs-todo .rt b{color:var(--c-text-2)}
+.comp-live{display:flex;align-items:center;gap:var(--sp-8);margin-top:var(--sp-4);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-12);background:var(--c-tint);font-size:var(--fs-14);line-height:var(--lh-14);font-weight:600;color:var(--c-blue)}
+.comp-x{position:absolute;right:var(--sp-16);top:var(--sp-16);width:44px;height:44px;border-radius:50%;border:0;background:var(--c-surface);color:var(--c-text);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,30,60,.18);z-index:3}
+.comp-go{position:absolute;right:var(--sp-16);top:76px;width:64px;height:64px;border-radius:50%;border:0;background:var(--c-surface);color:var(--c-blue);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,30,60,.2);z-index:3}
+.comp-go .ic{width:30px;height:30px;transform:rotate(-45deg) translate(2px,-1px)}
+.comp-x:active,.comp-go:active{transform:scale(.94)}
+.comp-who{position:absolute;left:var(--sp-16);right:var(--sp-16);bottom:calc(var(--sp-24) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-12) var(--sp-16);border-radius:var(--r-24);box-shadow:0 16px 40px rgba(0,30,60,.18);z-index:2}
+.comp-who .avatar{width:48px;height:48px;font-size:var(--fs-16)}
+.comp-who .rt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.comp-who .rt>b{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:700;color:var(--c-text)}
+.comp-who .rt>span:last-child{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text-2)}
+.comp-rate{display:inline-flex;align-items:center;gap:var(--sp-4);font-size:var(--fs-12);line-height:var(--lh-12);color:var(--c-text-2)}
+.comp-rate .ic{color:#F2A900}
+.mn-sw{cursor:default}
+.mn-sw .switch{margin-left:auto}
 /* ---------- MedBlog article ---------- */
 .art-page{gap:var(--sp-24)}
 .art-hero{height:184px}
@@ -1275,6 +1307,7 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
               <div class="sheet-foot" id="sheet-foot" hidden></div>
             </div>
           </div>
+          <div class="comp" id="comp" role="dialog" aria-modal="true" aria-labelledby="comp-t" hidden></div>
           <div class="drawer-layer" id="drawer" hidden>
             <div class="scrim" data-action="close-drawer"></div>
             <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
