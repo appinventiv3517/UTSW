@@ -416,39 +416,54 @@ let sysCb=null;
 
 /* ---------- 3D companion: opens when you arrive at a facility (guest and signed in); × turns it off, the menu turns it back on ---------- */
 S.comp=store.get("companion",true);S.compSeen=false;
-function compData(){const a=APPTS[0],p=PBY[a.prov],e=GEO.elev;
-  if(S.auth)return {path:[GEO.you,[e,100]],route:true,face:[e,100],to:"Elevator B",
-    steps:[["done","Confirm appointment",`Today, ${a.time}`],["done","Fill out forms","eCheck-in finished"],["now",`Navigate to Suite ${ROOMS[a.room].suite}`,"Elevator B to Floor 2"],["todo","Rate your doctor","After your visit"]],
-    who:`${avatar(p,48)}<span class="rt"><span class="comp-rate">${icf("star",16)}<b>${avail(p).rating.toFixed(1)}</b></span><b>${esc(name(p))}</b><span>Your doctor today · Suite ${ROOMS[a.room].suite}, Floor 2</span></span>`};
-  return {path:[GEO.you,[122,100]],route:false,face:[122,100],to:null,
-    steps:[["done","You’ve arrived",esc(LOCS[GEO.fac].n)],["now","Head down the main hall","Café, pharmacy, and elevators ahead"],["todo","Pick where you’re going","Tap the arrow for 3D directions"]],
-    who:`${well("support_agent",48)}<span class="rt"><b>Information desk</b><span>Floor 1 · right behind you · ask for help any time</span></span>`};
+let compSel=null,compX=null;
+const COMP_NEAR=["lv1-cafe","lv1-elev","lv1-pharm","lv1-wc","lv1-info","lv1-chapel","lv1-img","lv2-lab"];
+function compTarget(){if(compSel){const r=ROOMS[compSel];return r.floor===1?{x:r.cx,to:r.name,r}:{x:GEO.elev,to:"Elevator B",r}}
+  return S.auth?{x:GEO.elev,to:"Elevator B"}:{x:122,to:null}}
+function compData(){const a=APPTS[0],p=PBY[a.prov],t=compTarget(),x0=compX??GEO.you[0],r=t.r;
+  const path=[[x0,100],[Math.abs(t.x-x0)<2?x0+(t.x>=x0?2:-2):t.x,100]];
+  const go=r?["now",`Walk to ${r.name}`,r.floor===1?`On your ${(r.side==="n")===(t.x>=x0)?"left":"right"} · ${Math.max(1,Math.round(Math.abs(r.cx-x0)/80))} min`:`Elevator B to Floor ${r.floor}`]:null;
+  const placeWho=r?`${well(r.ic||roomGlyph(r.id),48)}<span class="rt"><b>${r.name}${r.suite?`, Suite ${r.suite}`:""}</b><span>Floor ${r.floor}${PINFO[r.id]?` · ${PINFO[r.id].hours}`:r.kind==="core"?" · to all floors":""}</span></span><button class="btn btn-secondary btn-sm comp-more" data-action="comp-more" data-room="${r.id}">Details</button>`:null;
+  if(S.auth)return {path,route:true,face:path[1],to:t.to,
+    steps:[["done","Confirm appointment",`Today, ${a.time}`],["done","Fill out forms","eCheck-in finished"],go||["now",`Navigate to Suite ${ROOMS[a.room].suite}`,"Elevator B to Floor 2"],go?["todo",`Then Suite ${ROOMS[a.room].suite}`,`Your visit at ${a.time}`]:["todo","Rate your doctor","After your visit"]],
+    who:placeWho||`${avatar(p,48)}<span class="rt"><span class="comp-rate">${icf("star",16)}<b>${avail(p).rating.toFixed(1)}</b></span><b>${esc(name(p))}</b><span>Your doctor today · Suite ${ROOMS[a.room].suite}, Floor 2</span></span>`};
+  return {path,route:!!r,face:path[1],to:t.to,
+    steps:[["done","You’ve arrived",esc(LOCS[GEO.fac].n)],go||["now","Head down the main hall","Café, pharmacy, and elevators ahead"],go?["todo","Need more?","Tap Details for hours and services"]:["todo","Pick where you’re going","Tap a place on the map or below"]],
+    who:placeWho||`${well("support_agent",48)}<span class="rt"><b>Information desk</b><span>Floor 1 · right behind you · ask for help any time</span></span>`};
 }
-function compHTML(){const d=compData(),mark={done:icf("check_circle",20),now:ic("radio_button_unchecked",20),todo:ic("radio_button_unchecked",20)};
-  return `<div class="comp-map"><div class="m3-box comp-m3"><div class="m3-host" role="img" aria-label="3D map of ${esc(LOCS[GEO.fac].n)}, Floor 1, with you walking${d.to?` to ${d.to}`:""}"></div></div></div>
+const compFt=d=>Math.max(5,Math.round(Math.abs(d.path[1][0]-d.path[0][0])*1.1/5)*5);
+function compHTML(){const d=compData(),mark={done:icf("check_circle",20),now:ic("radio_button_unchecked",20),todo:ic("radio_button_unchecked",20)},x0=d.path[0][0];
+  const near=COMP_NEAR.map(id=>ROOMS[id]).sort((p,q)=>(p.floor-q.floor)*999+Math.abs(p.cx-GEO.you[0])-Math.abs(q.cx-GEO.you[0]));
+  return `<div class="comp-map"><div class="m3-box comp-m3"><div class="m3-host" role="img" aria-label="3D map of ${esc(LOCS[GEO.fac].n)}, Floor 1, with you${d.to?` walking to ${d.to}`:""}. Tap a place to walk there."></div></div></div>
    <div class="card comp-guide"><span class="eyebrow">3D companion</span><h2 id="comp-t">Step-by-step guide</h2>
      <ol class="comp-steps">${d.steps.map(([st,t,s])=>`<li class="cs-${st}"><span class="cs-ic" aria-hidden="true">${mark[st]}</span><span class="rt"><b>${t}</b><span>${s}</span></span>${st==="done"?`<span class="sr-only">, done</span>`:st==="now"?`<span class="sr-only">, now</span>`:""}</li>`).join("")}</ol>
-     ${d.to?`<p class="comp-live" id="comp-live" aria-live="polite">${ic("directions_walk",24)}<span>About ${Math.round((d.path[1][0]-d.path[0][0])*1.1)} ft to ${d.to}</span></p>`:""}</div>
-   <button class="comp-x" data-action="comp-close" aria-label="Close 3D companion and turn it off">${ic("close")}</button>
-   <button class="comp-go" data-action="comp-go" aria-label="${S.auth?"Start 3D directions to your visit":"Choose where you’re going"}">${icf("navigation")}</button>
-   <div class="card comp-who">${d.who}</div>`;
+     ${d.to?`<p class="comp-live" id="comp-live" aria-live="polite">${ic("directions_walk",24)}<span>About ${compFt(d)} ft to ${d.to}</span></p>`:""}</div>
+   <div class="comp-acts"><button class="comp-x" data-action="comp-close" aria-label="Close 3D companion and turn it off">${ic("close")}</button>
+   <button class="comp-go" data-action="comp-go" aria-label="${compSel?`Start full 3D directions to ${ROOMS[compSel].name}`:S.auth?"Start 3D directions to your visit":"Choose where you’re going"}"><svg class="comp-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 3.8 4.6 10.3c-.8.3-.7 1.4.1 1.6l6.1 1.3 1.3 6.1c.2.8 1.3.9 1.6.1l6.5-15.6Z"/></svg></button></div>
+   <div class="comp-foot"><div class="comp-near" role="group" aria-label="Nearby places">${near.map(r=>`<button class="chip chip-sm" data-action="comp-pick" data-room="${r.id}" aria-pressed="${compSel===r.id}">${ic(r.ic||roomGlyph(r.id),20)}<span>${r.name}</span><span class="cn-m">${r.floor===1?`${Math.max(1,Math.round(Math.abs(r.cx-x0)/80))} min`:`Floor ${r.floor}`}</span></button>`).join("")}</div>
+   <div class="card comp-who">${d.who}</div></div>`;
 }
 function openCompanion(){
-  const C=$("#comp");if(!C||!C.hidden)return;S.compSeen=true;compFocus=document.activeElement;
+  const C=$("#comp");if(!C||!C.hidden)return;S.compSeen=true;compFocus=document.activeElement;compSel=null;compX=null;
   C.innerHTML=compHTML();C.hidden=false;setInert(true);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{C.classList.add("open");mountComp()}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{C.classList.add("open");mountComp(true)}));
   setTimeout(()=>$("#comp-t")?.focus(),rm()?0:80);
   sayPolite(S.auth?"3D companion. You’re at Lakeview University Hospital for your 2:30 p.m. visit.":"3D companion. You’re at Lakeview University Hospital.");
 }
+function compPick(id){const C=$("#comp");if(!C||C.hidden)return;
+  compSel=compSel===id?null:id;const sl=$(".comp-near",C)?.scrollLeft||0;
+  C.innerHTML=compHTML();const n=$(".comp-near",C);if(n)n.scrollLeft=sl;
+  $(`.comp-near [data-room="${id}"]`,C)?.focus({preventScroll:true});mountComp(false);
+  if(compSel)sayPolite(`Walking to ${compTarget().to}`)}
 let compFocus=null,compT=0;
-function mountComp(){
+function mountComp(first){
   const C=$("#comp"),h=$("#comp .m3-host");if(!h||C.hidden||!M3.ok())return;
-  const d=compData(),g=$(".comp-guide",C),w=$(".comp-who",C),r=el=>[el.offsetLeft-6,el.offsetTop-6,el.offsetLeft+el.offsetWidth+6,el.offsetTop+el.offsetHeight+6];
-  const spec={plan:"lv1",routes:d.route?[[d.path]]:[],you:d.path[0],head:d.face,flag:d.route?d.path[1]:null,dest:null,mode:"follow",span:165,ph:.86,labelsTab:false,avatar:1,face:d.face};
-  M3.mount(h,spec,{top:g.offsetTop+g.offsetHeight+12,bottom:C.clientHeight-w.offsetTop+12,avoid:[r($(".comp-x",C)),r($(".comp-go",C))],animate:true,force:true,intro:true});
-  clearTimeout(compT);if(rm())return;
-  const len=d.path[1][0]-d.path[0][0];
-  compT=setTimeout(()=>{if(C.hidden)return;M3.walk(d.path,14000,t=>{const L=$("#comp-live span");if(L)L.textContent=t>=1?`You’re at ${d.to}`:`About ${Math.max(5,Math.round(len*(1-t)*1.1/5)*5)} ft to ${d.to}`})},2600);
+  const d=compData(),g=$(".comp-guide",C),f=$(".comp-foot",C),r=el=>{const o=el.offsetParent===C?[0,0]:[el.offsetParent.offsetLeft,el.offsetParent.offsetTop],x=el.offsetLeft+o[0],y=el.offsetTop+o[1];return [x-6,y-6,x+el.offsetWidth+6,y+el.offsetHeight+6]};
+  const spec={plan:"lv1",routes:d.route?[[d.path]]:[],you:d.path[0],head:d.face,flag:d.route?d.path[1]:null,dest:compSel&&ROOMS[compSel].floor===1?compSel:null,mode:"follow",span:165,ph:.86,labelsTab:true,avatar:1,face:d.face};
+  M3.mount(h,spec,{top:g.offsetTop+g.offsetHeight+12,bottom:C.clientHeight-f.offsetTop+8,avoid:[r($(".comp-x",C)),r($(".comp-go",C))],animate:true,force:true,intro:!!first});
+  clearTimeout(compT);if(rm()||!d.to)return;
+  const x0=d.path[0][0],x1=d.path[1][0],len=Math.abs(x1-x0);
+  compT=setTimeout(()=>{if(C.hidden)return;M3.walk(d.path,Math.max(2500,len*95),t=>{compX=x0+(x1-x0)*t;const L=$("#comp-live span");if(L)L.textContent=t>=1?`You’re at ${d.to}`:`About ${Math.max(5,Math.round(len*(1-t)*1.1/5)*5)} ft to ${d.to}`})},first?2600:450);
 }
 function closeCompanion(off){
   const C=$("#comp");if(!C||C.hidden)return;clearTimeout(compT);C.classList.remove("open");
@@ -2023,7 +2038,7 @@ screen.addEventListener("click",e=>{
    case "geo-out":geoNav(el.dataset.room,true);break;
    case "geo-where":openWhere();break;
    case "geo-place":push({v:"place",room:el.dataset.room});break;
-   case "geo-label":PINFO[el.dataset.room]?push({v:"place",room:el.dataset.room}):geoNav(el.dataset.room);break;
+   case "geo-label":if(el.closest("#comp")){compPick(el.dataset.room);break}PINFO[el.dataset.room]?push({v:"place",room:el.dataset.room}):geoNav(el.dataset.room);break;
    case "geo-step":n3Step(+el.dataset.d);break;
    case "geo-all":{const N=top();N.all=!N.all;if(N.all)N.live=false;n3Paint(false);sayPolite(N.all?"Route overview, all floors":"Following you");break}
    case "geo-live":{const N=top();N.live=!N.live;if(N.live)N.all=false;n3Paint(false);sayPolite(N.live?"Live view, simulated":"Live view off");break}
@@ -2041,7 +2056,9 @@ screen.addEventListener("click",e=>{
    case "appt":push({v:"appt",id});break;
    case "article":push({v:"article",i:+el.dataset.i});break;
    case "comp-close":closeCompanion(true);break;
-   case "comp-go":{const room=APPTS[0].room,me=S.auth;closeCompanion(false);setTimeout(()=>{if(me)geoNav(room);else push({v:"wayfinding"})},rm()?0:340);break}
+   case "comp-go":{const room=compSel||APPTS[0].room,me=S.auth||compSel;closeCompanion(false);setTimeout(()=>{if(me)geoNav(room);else push({v:"wayfinding"})},rm()?0:340);break}
+   case "comp-pick":compPick(el.dataset.room);break;
+   case "comp-more":{const id=el.dataset.room;closeCompanion(false);setTimeout(()=>{PINFO[id]?push({v:"place",room:id}):geoNav(id)},rm()?0:340);break}
    case "sign-out":sysConfirm("Sign out of UTSW MyCare?","You can keep using the app as a guest.",[["no","Cancel"],["out","Sign out",1]],v=>{if(v!=="out")return;closeDrawer(true);signOut();switchTab("home",true);toast("Signed out. You’re exploring as a guest.","info")});break;
    case "open-menu":openDrawer();break;
    case "ob-next":if(obIdx>=OB.length-1)finishOnboarding("home");else obGo(obIdx+1);break;

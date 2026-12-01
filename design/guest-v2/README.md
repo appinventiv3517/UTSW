@@ -38,7 +38,8 @@ When location puts you at a UTSW facility, a full-screen **3D companion** opens 
 - A 3D person stands where you are (in place of the blue dot) and walks the route; the camera follows behind and turns with you, and nearby places (café, elevators, chapel, information desk, rooms) stay labeled around you.
 - **Step-by-step guide** (top left). Signed in: ✓ Confirm appointment, ✓ Fill out forms, **Navigate to Suite 200**, Rate your doctor, with a live “About N ft to Elevator B” line. Guest: ✓ You’ve arrived, **Head down the main hall**, Pick where you’re going.
 - **Bottom card:** signed in, your doctor today (rating, suite and floor); guest, the information desk.
-- **Arrow button:** starts full 3D directions (signed in: to the visit; guest: Wayfinding).
+- **Tap a place** (a pin on the map or a chip in the **Nearby** row above the bottom card): the person turns and walks there along a drawn route, the guide's current step becomes “Walk to …” with a live distance, and the bottom card shows the place (floor, hours) with **Details** (opens the place page, or 3D directions for places without one). Tap the chip again to go back.
+- **Arrow button:** starts full 3D directions to the picked place, or else to the visit (signed in) or Wayfinding (guest).
 - **× closes it and turns it off.** Turn it back on with **Menu › 3D companion**; at a facility it opens right away. Back (Android) or Escape closes it without turning it off.
 
 Demo: the jumps **3D companion (guest)** and **3D companion (signed in)**, or sign in as `alex.facility` (also in the Android test build). The other facility jumps show Home itself, without the companion.
