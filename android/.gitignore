@@ -1,0 +1,13 @@
+# Build output
+.gradle/
+build/
+app/build/
+local.properties
+dist/
+# Generated web assets (tools/prepare_assets.py)
+app/src/main/assets/www/
+# Signing: never commit keystores or their passwords
+keystore/
+keystore.properties
+*.jks
+*.keystore
