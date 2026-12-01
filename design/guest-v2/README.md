@@ -14,7 +14,11 @@ All clinicians, locations, phone numbers (555 numbers), and links (`mycare.examp
 
 The same prototype has a signed-in mode next to the unchanged guest flow. Switch it with **Prototype controls › Account** or the jumps **Sign in (signed-in flow)**, **Signed-in home**, **Signed in at the facility**, **Appointment details**, **Profile** and **MyChart tab (signed in)**. Every guest jump starts as a guest.
 
-- **Sign in:** the existing MyChart sign-in (any username and password) → “Signing in” → simulated iOS prompt “Use Face ID to sign in?” → signed in. Sign out from Profile (with a confirm prompt) returns to the guest app.
+- **Sign in:** the existing MyChart sign-in → “Signing in” → simulated iOS prompt “Use Face ID to sign in?” → signed in. Sign out from Profile (with a confirm prompt) returns to the guest app.
+- **Demo accounts** (password `mycare2026`; the prototype accepts any password):
+  - `alex.rivera` – signed-in Home (next visit, For you).
+  - `alex.facility` – signed in **at the hospital** for today’s visit: the 3D map, where to go now, and what’s next in the building.
+  - Any other filled-in username signs in like `alex.rivera`.
 - **Home:** greeting (“Good afternoon, Alex”), the Find Care search, **Your next visit** (from MyChart: time, clinician, place, eCheck-in status, Get directions, Visit details), **For you** (personalized from the record: A1C due, flu shot due, a new result), Quick links with MyChart counts (2 new messages, 1 new result, $45.00 due) that open MyChart directly. The MyChart sign-in card is hidden.
 - **At the facility of today’s visit:** the 3D map first, then **You’re here for your 2:30 p.m. visit** (checked in online → Elevator B to Floor 2 → Suite 200, Start 3D directions), **After your visit** in the same building (lab for the ordered A1C, pharmacy for the flu shot, back to the garage), then guest nearby lists.
 - **Appointment details:** date and time, check-in status, clinician, where (or video visit), before-your-visit prep, add to calendar, reschedule and cancel in MyChart.
@@ -22,3 +26,7 @@ The same prototype has a signed-in mode next to the unchanged guest flow. Switch
 - **MyChart tab:** profile, upcoming visits, and shortcuts into MyChart (messages, results, medications, billing, visit history, health summary).
 
 The patient (Alex Rivera) and appointments are sample data standing in for MyChart.
+
+## MedBlog article page
+
+Every MedBlog story (Home row, the MedBlog list, related stories) opens an article page in the app: topic art, category, title, date and read time, a short summary, key points, and a full-width **Read full article** button that opens the full article on the MedBlog website. Related stories follow. Summaries are sample text.

@@ -349,6 +349,24 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .search-entry{display:flex;align-items:center;gap:var(--sp-12);min-height:56px;padding-inline:var(--sp-16);border-radius:var(--r-full);border:0;background:var(--c-surface);color:var(--c-text-2);cursor:pointer;text-align:left;box-shadow:0 2px 8px rgba(0,20,40,.2);transition:transform var(--dur-fast) var(--ease-std);width:100%}
 .search-entry .ic{color:var(--c-blue)}
 .search-entry:active{transform:scale(.98)}
+/* ---------- MedBlog article ---------- */
+.art-page{gap:var(--sp-24)}
+.art-hero{height:184px}
+.art-hero .r1{width:200px;height:200px;right:-56px;top:-64px;border-width:24px}
+.art-hero .r2{right:88px;bottom:-40px;width:96px;height:96px}
+.art-body{padding:0 var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-12)}
+.art-body .mb-cat{font-size:var(--fs-12);line-height:var(--lh-12);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-blue)}
+.art-body h2{font-size:var(--fs-24);line-height:var(--lh-24);font-weight:700;color:var(--c-text);letter-spacing:-.01em;text-wrap:balance}
+.art-meta{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text-2)}
+.art-sum{display:flex;flex-direction:column;gap:var(--sp-12);padding-top:var(--sp-4)}
+.art-sum p{font-size:var(--fs-16);line-height:var(--lh-16);color:var(--c-text)}
+.art-keys{background:var(--c-surface);border-radius:var(--r-16);box-shadow:0 0 0 1px var(--c-border);padding:var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-12);margin-top:var(--sp-4)}
+.art-keys h3{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:700;color:var(--c-blue)}
+.art-keys ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-12)}
+.art-keys li{display:flex;gap:var(--sp-12);font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text)}
+.art-keys li .ic{flex:none;color:var(--c-green-ink)}
+.art-cta{display:flex;flex-direction:column;gap:var(--sp-8);padding-top:var(--sp-8)}
+.art-cta .btn{border-radius:var(--r-full)}
 /* ---------- Signed in ---------- */
 /* Next visit card: one glance – time block, visit, clinician, place, status, and a directions button */
 .nvc{position:relative;display:flex;align-items:stretch}
@@ -1518,6 +1536,29 @@ const BLOG=[
  {t:"Sun safety doesn’t end with summer",cat:"Cancer",d:"Aug. 28",m:"3 min read",a:"a"}
 ];
 const BLOG_CATS=["All",...new Set(BLOG.map(b=>b.cat))];
+/* Article page: a short summary and key points in the app; the full article opens on the MedBlog website. Sample text. */
+const BLOG_SUM=[
+ [["A new prescription comes with questions, and your pharmacist is one of the easiest people to ask. A two-minute conversation at pickup can prevent mix-ups with medicines you already take.","Bring a list of everything you take, including vitamins and supplements, so the pharmacist can check for interactions."],
+  ["What is this medicine for, and how will I know it’s working?","When and how should I take it – with food, at night, with water?","What side effects should I watch for, and when should I call?"]],
+ [["Knee pain is common in runners, and most of it eases with rest, ice, and a short break from mileage. Some signs, though, mean it’s time to have it checked.","Our sports medicine team explains how to tell everyday soreness from an injury that needs care."],
+  ["See a doctor if your knee swells, locks, or gives way.","Pain that lasts more than two weeks of easier running is worth a visit.","Strength work for hips and thighs helps prevent many running knee problems."]],
+ [["Inflammation is part of how the body heals, but long-lasting inflammation is linked to heart disease. Research is showing how everyday habits can lower it.","Cardiologists share what the evidence says and what you can do today."],
+  ["Long-term inflammation can damage blood vessels over time.","Regular activity, sleep, and not smoking lower inflammation.","Ask your doctor whether a blood test for inflammation makes sense for you."]],
+ [["Flu season usually peaks between December and February. Getting ready now protects you and the people around you.","Here are five simple steps, from your flu shot to what to keep at home."],
+  ["Get a flu shot every year; it takes about two weeks to work.","Wash your hands often and stay home when you’re sick.","Know when to call: trouble breathing or a high fever that won’t come down."]],
+ [["Checking your skin once a month takes a few minutes and helps you notice changes early, when skin cancer is easiest to treat.","Our dermatologists explain what to look for and when to make an appointment."],
+  ["Use the ABCDE signs: asymmetry, border, color, diameter, evolving.","Check hard-to-see places with a mirror or a partner’s help.","Call your doctor about a spot that’s new, changing, or bleeding."]],
+ [["Your first prenatal visit is usually around eight weeks. It’s a longer appointment, with time for your questions.","Here’s what typically happens, so you can arrive prepared."],
+  ["Expect a health history, a physical exam, and routine blood tests.","Bring a list of medicines and questions you want to ask.","Start a prenatal vitamin with folic acid if you haven’t already."]],
+ [["Eating for your heart doesn’t need hours in the kitchen. A few simple swaps and a weekly plan make healthy meals easy on busy nights.","Our dietitians share quick ideas built on whole foods."],
+  ["Fill half your plate with vegetables and fruit.","Choose whole grains, beans, fish, and nuts more often.","Cook once, eat twice: plan leftovers for the next day’s lunch."]],
+ [["Many schools and teams ask for a sports physical before the season starts. It’s also a good chance to check overall health.","Here’s when kids need one and what the visit covers."],
+  ["Most leagues need a new physical each year.","Bring vaccine records and any history of injuries or fainting.","Schedule a few weeks before practice starts."]],
+ [["Joint pain can come from arthritis or from doing too much of the same movement. They can feel alike but need different care.","Our orthopaedic team explains the differences and the treatments for each."],
+  ["Overuse pain often improves with rest; arthritis pain tends to come and go.","Morning stiffness that lasts more than 30 minutes can point to arthritis.","See a doctor if pain limits your daily activities."]],
+ [["Sunburn and skin damage can happen on cool or cloudy days too. Protecting your skin all year lowers your risk of skin cancer.","Here are simple habits that work in every season."],
+  ["Use broad-spectrum sunscreen, SPF 30 or higher, every day.","Reapply every two hours when you’re outside.","Wear a hat and sunglasses, and seek shade at midday."]]
+];
 /* MedBlog topic look: [icon, art class] */
 const TOPIC={"Medicines":["medication","t-blue"],"Bones and joints":["directions_run","t-orange"],"Heart health":["favorite","t-clay"],"Prevention":["vaccines","t-green"],"Cancer":["health_and_safety","t-purple"],"Pregnancy":["pregnant_woman","t-sky"]};
 const SLIDES=BLOG.slice(0,5);
@@ -1827,7 +1868,7 @@ function focusTitle(){setTimeout(()=>{const h=$("#appbar .ttl")||$("#view h1");i
 
 /* ---------- App bar + tab bar ---------- */
 const TABS=[["home","Home","home"],["find","Find Care","stethoscope"],["mychart","MyChart","login"],["saved","Favorites","favorite"]];
-const TITLES={nav3d:"Directions",place:"Place",wayfinding:"Wayfinding",find:"Find Care",results:"Doctors",profile:"Doctor profile",saved:"Favorites",locations:"Locations",menu:"Menu",mychart:"MyChart",account:"Profile",appt:"Appointment",medblog:"MedBlog",inbox:"Inbox"};
+const TITLES={nav3d:"Directions",place:"Place",wayfinding:"Wayfinding",find:"Find Care",results:"Doctors",profile:"Doctor profile",saved:"Favorites",locations:"Locations",menu:"Menu",mychart:"MyChart",account:"Profile",article:"MedBlog",appt:"Appointment",medblog:"MedBlog",inbox:"Inbox"};
 function renderAppbar(){
   const t=top(),depth=S.stacks[S.tab].length;
   const n0=unread(),menuBtn=`<button class="icon-btn ab-menu" data-action="open-menu" aria-label="${n0?`Menu, ${n0} new in Inbox`:"Menu"}">${ico("menu")}${n0?`<i class="ab-dot" aria-hidden="true"></i>`:""}</button>`;
@@ -1873,8 +1914,8 @@ M.tiles=()=>`<div class="mod-head"><h2 class="sec-h" id="h-tiles">Quick links</h
   <div class="tiles">${[["wayfinding","Wayfinding","directions",0],["locations","Find a location","location_on",0],["message","Message your doctor","chat",1],["results","Get your test results","labs",1],["visits","Manage your visits","calendar_month",1],["billing","Manage billing","credit_card",1]]
    .map(([k,l,g,out])=>`<button class="tile press" data-action="tile" data-k="${k}" data-l="${l}"${out?` aria-label="${l}, opens MyChart"`:""}>${well(g,40)}<span>${l}</span></button>`).join("")}</div>`;
 M.featured=()=>`<div class="mod-head"><h2 class="sec-h" id="h-featured">MedBlog</h2><button class="btn btn-ghost btn-sm" data-action="push" data-v="medblog" aria-label="See all MedBlog stories">See all</button></div>
-  <ul class="h-scroll mb-row" id="car-scroll" aria-labelledby="h-featured">${SLIDES.map(b=>{const [g,t]=TOPIC[b.cat]||["article","t-blue"];
-    return `<li class="mb-item"><button class="card mb-card press" data-action="toast" data-kind="go" data-msg="Opens: ${esc(b.t)}">
+  <ul class="h-scroll mb-row" id="car-scroll" aria-labelledby="h-featured">${SLIDES.map((b,bi)=>{const [g,t]=TOPIC[b.cat]||["article","t-blue"];
+    return `<li class="mb-item"><button class="card mb-card press" data-action="article" data-i="${bi}">
       <span class="mb-art ${t}" aria-hidden="true"><i class="r1"></i><i class="r2"></i><span class="mb-ic">${icf(g)}</span><span class="mb-read">${ic("schedule",16)}${b.m.replace(" read","")}</span></span>
       <span class="mb-txt"><span class="mb-cat">${esc(b.cat)}</span><span class="mb-t">${esc(b.t)}</span><span class="mb-d">${b.d}</span></span></button></li>`}).join("")}</ul>`;
 M.campaign=()=>`<div class="campaign cp"><span class="cp-glow" aria-hidden="true"></span><span class="cp-glass" aria-hidden="true"></span><span class="cp-sheen" aria-hidden="true"></span>
@@ -2223,15 +2264,31 @@ function viewInbox(){
    <div class="card list">${INBOX.map(m=>{const isNew=!S.inboxRead.has(m.id);return `<button class="row" data-action="inbox-open" data-id="${m.id}" style="align-items:flex-start">${well(m.g)}<span class="rt"><b>${esc(m.t)}</b><span>${esc(m.s)}</span><span>${esc(m.d)}${isNew?'<span class="sr-only">, new</span>':""}</span></span>${isNew?`<span class="new-pill" aria-hidden="true">New</span>`:CHEV}</button>`}).join("")}</div></div>`;
 }
 const thumb=a=>`<span class="thumb" aria-hidden="true"><span class="art art-${a}"><i></i><i></i><i></i></span></span>`;
+function viewArticle(i){const b=BLOG[i]||BLOG[0],[g,t]=TOPIC[b.cat]||["article","t-blue"],[sum,keys]=BLOG_SUM[i]||BLOG_SUM[0];
+  const rel=BLOG.map((x,k)=>[x,k]).filter(([x,k])=>k!==i&&x.cat===b.cat).concat(BLOG.map((x,k)=>[x,k]).filter(([x,k])=>k!==i&&x.cat!==b.cat)).slice(0,3);
+  return `<div class="v-inner art-page">
+   <div class="mb-art art-hero ${t}" aria-hidden="true"><i class="r1"></i><i class="r2"></i><span class="mb-ic">${icf(g)}</span><span class="mb-read">${ic("schedule",16)}${b.m.replace(" read","")}</span></div>
+   <article class="art-body" aria-labelledby="art-t">
+     <span class="mb-cat">${esc(b.cat)}</span>
+     <h2 id="art-t">${esc(b.t)}</h2>
+     <p class="art-meta">${esc(b.d)} · ${b.m} · UTSW MedBlog</p>
+     <section class="art-sum" aria-label="Summary">${sum.map(x=>`<p>${esc(x)}</p>`).join("")}</section>
+     <section class="art-keys" aria-labelledby="art-k"><h3 id="art-k">Key points</h3><ul>${keys.map(x=>`<li>${icf("check_circle",20)}<span>${esc(x)}</span></li>`).join("")}</ul></section>
+     <div class="art-cta"><button class="btn btn-primary btn-block" data-action="toast" data-kind="out" data-msg="Opens the full article on the UTSW MedBlog website"><span>Read full article</span>${ic("open_in_new",20)}</button>
+       <p class="fine">Opens on the UTSW MedBlog website. This summary is for general information, not medical advice.</p></div>
+   </article>
+   <section class="mod" aria-labelledby="art-more"><div class="mod-head"><h2 class="sec-h" id="art-more">More from MedBlog</h2></div>
+     <div class="card list">${rel.map(([x,k])=>`<button class="row blog-row" data-action="article" data-i="${k}">${thumb(x.a)}<span class="rt"><span class="eyebrow">${esc(x.cat)}</span><b>${esc(x.t)}</b><span>${esc(x.d)} · ${x.m}</span></span>${ic("chevron_right",20)}</button>`).join("")}</div></section>
+  </div>`}
 function viewMedblog(){
   const list=BLOG.filter(b=>S.blogCat==="All"||b.cat===S.blogCat);
   const shown=S.blogMore||S.blogCat!=="All"?list:list.slice(0,6);
   return `<div class="res-head"><div class="toolbar" role="group" aria-label="Filter stories by topic">${BLOG_CATS.map(c=>`<button class="tchip" data-action="blog-cat" data-c="${esc(c)}" aria-pressed="${S.blogCat===c}"><span class="ck">${ic("check",20)}</span>${esc(c)}</button>`).join("")}</div></div>
    <div class="res-body">
-    ${S.blogCat==="All"?`<button class="card blog-lead press" data-action="toast" data-kind="go" data-msg="Opens: ${esc(list[0].t)}"><span class="art art-${list[0].a}" aria-hidden="true"><i></i><i></i><i></i></span>
+    ${S.blogCat==="All"?`<button class="card blog-lead press" data-action="article" data-i="${BLOG.indexOf(list[0])}"><span class="art art-${list[0].a}" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="slide-txt"><span class="eyebrow">Latest · ${esc(list[0].cat)}</span><span class="st">${esc(list[0].t)}</span><span class="meta">${esc(list[0].d)} · ${list[0].m}</span></span></button>`:""}
     <h2 class="sr-only">${S.blogCat==="All"?"More stories":esc(S.blogCat)+" stories"}</h2>
-    <div class="card list">${shown.slice(S.blogCat==="All"?1:0).map((b,i)=>`<button class="row blog-row rise" style="--i:${Math.min(i,6)}" data-action="toast" data-kind="go" data-msg="Opens: ${esc(b.t)}">${thumb(b.a)}<span class="rt"><span class="eyebrow">${esc(b.cat)}</span><b>${esc(b.t)}</b><span>${esc(b.d)} · ${b.m}</span></span></button>`).join("")}</div>
+    <div class="card list">${shown.slice(S.blogCat==="All"?1:0).map((b,i)=>`<button class="row blog-row rise" style="--i:${Math.min(i,6)}" data-action="article" data-i="${BLOG.indexOf(b)}">${thumb(b.a)}<span class="rt"><span class="eyebrow">${esc(b.cat)}</span><b>${esc(b.t)}</b><span>${esc(b.d)} · ${b.m}</span></span></button>`).join("")}</div>
     ${shown.length<list.length?`<button class="btn btn-secondary btn-block" data-action="blog-more">Show ${list.length-shown.length} more stories</button>`:`<p class="fine">You’re up to date. New stories are added each week.</p>`}
    </div>`;
 }
@@ -2895,7 +2952,7 @@ function render(anim,opts={}){
   screenTransition(anim,opts,()=>{
     renderAppbar();
     view.setAttribute("aria-label",t.v==="home"?"Home":TITLES[t.v]);
-    view.innerHTML=t.v==="home"?viewHome():t.v==="find"?viewFind():t.v==="results"?viewResults():t.v==="profile"?viewProfile(t.id):t.v==="saved"?viewSaved():t.v==="wayfinding"?viewWayfinding():t.v==="locations"?viewLocations():t.v==="medblog"?viewMedblog():t.v==="inbox"?viewInbox():t.v==="mychart"?(S.auth?viewMyChartHub():viewMyChart()):t.v==="place"?viewPlace(t.room):t.v==="nav3d"?viewNav3d():t.v==="account"?viewAccount():t.v==="appt"?viewAppt(t.id):viewMenu();
+    view.innerHTML=t.v==="home"?viewHome():t.v==="find"?viewFind():t.v==="results"?viewResults():t.v==="profile"?viewProfile(t.id):t.v==="saved"?viewSaved():t.v==="wayfinding"?viewWayfinding():t.v==="locations"?viewLocations():t.v==="medblog"?viewMedblog():t.v==="inbox"?viewInbox():t.v==="mychart"?(S.auth?viewMyChartHub():viewMyChart()):t.v==="place"?viewPlace(t.room):t.v==="nav3d"?viewNav3d():t.v==="account"?viewAccount():t.v==="article"?viewArticle(t.i):t.v==="appt"?viewAppt(t.id):viewMenu();
     if(t.v==="results")renderResultsBody();
     if(t.v==="home"){initCarousel();ptrInit()}
     if(opts.scroll!=null)view.scrollTop=opts.scroll;
@@ -3203,7 +3260,10 @@ screen.addEventListener("submit",e=>{
     const b=$("#mc-submit");b.disabled=true;b.innerHTML=`<span class="spinner" aria-hidden="true"></span><span>Signing in</span>`;
     setTimeout(()=>{b.disabled=false;b.innerHTML=ic("lock",20)+"<span>Sign in</span>";const from=S.tab;
       sysConfirm("Use Face ID to sign in?","Next time, sign in to MyChart with Face ID instead of your password.",[["later","Not Now"],["faceid","Use Face ID",1]],v=>{
-        signIn();if(from==="mychart")switchTab("mychart",true);else switchTab("home",true);
+        signIn();
+        /* Demo account alex.facility: signed in while at the hospital for today's visit */
+        if(u.toLowerCase()==="alex.facility"){S.wf="facility";S.perm="granted";S.osAnswer="granted";syncControls();switchTab("home",true)}
+        else{if(S.wf==="facility"){S.wf="none";syncControls()}if(from==="mychart")switchTab("mychart",true);else switchTab("home",true)}
         toast(v==="faceid"?`Face ID is on. Welcome back, ${ME.first}.`:`Signed in. Welcome back, ${ME.first}.`);sayPolite(`Signed in as ${ME.first} ${ME.last}`)})},900);return}
   if(f==="fc"){const v=$("#fq").value.trim();if(v){$("#fq").blur();runSearch(v)}}
   if(f==="zip"){const r=resolvePlace($("#zip").value);if(r.err){$("#sheet-body").innerHTML=locSheetBody(r.err);const z=$("#zip");z.focus();sayAssert(r.err)}else setLoc(r.loc)}
@@ -3290,6 +3350,7 @@ screen.addEventListener("click",e=>{
    case "bio":{const b=$("#bio");const open=!b.classList.contains("open");const h0=b.offsetHeight;b.classList.toggle("open",open);if(canMove())b.animate([{height:h0+"px"},{height:b.offsetHeight+"px"}],{duration:440,easing:EASE_IOS});el.setAttribute("aria-expanded",String(open));el.firstElementChild.textContent=open?"Show less":"Read more";break}
    case "mychart":if(S.auth){const go=()=>switchTab("mychart",true);if(!$("#layer").hidden)closeSheet(go);else go();break}if(!$("#layer").hidden)closeSheet(()=>openMyChart());else openMyChart();break;
    case "appt":push({v:"appt",id});break;
+   case "article":push({v:"article",i:+el.dataset.i});break;
    case "sign-out":sysConfirm("Sign out of UTSW MyCare?","You can keep using the app as a guest.",[["no","Cancel"],["out","Sign out",1]],v=>{if(v!=="out")return;closeDrawer(true);signOut();switchTab("home",true);toast("Signed out. You’re exploring as a guest.","info")});break;
    case "open-menu":openDrawer();break;
    case "ob-next":if(obIdx>=OB.length-1)finishOnboarding("home");else obGo(obIdx+1);break;

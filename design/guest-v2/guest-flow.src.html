@@ -349,6 +349,24 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .search-entry{display:flex;align-items:center;gap:var(--sp-12);min-height:56px;padding-inline:var(--sp-16);border-radius:var(--r-full);border:0;background:var(--c-surface);color:var(--c-text-2);cursor:pointer;text-align:left;box-shadow:0 2px 8px rgba(0,20,40,.2);transition:transform var(--dur-fast) var(--ease-std);width:100%}
 .search-entry .ic{color:var(--c-blue)}
 .search-entry:active{transform:scale(.98)}
+/* ---------- MedBlog article ---------- */
+.art-page{gap:var(--sp-24)}
+.art-hero{height:184px}
+.art-hero .r1{width:200px;height:200px;right:-56px;top:-64px;border-width:24px}
+.art-hero .r2{right:88px;bottom:-40px;width:96px;height:96px}
+.art-body{padding:0 var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-12)}
+.art-body .mb-cat{font-size:var(--fs-12);line-height:var(--lh-12);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-blue)}
+.art-body h2{font-size:var(--fs-24);line-height:var(--lh-24);font-weight:700;color:var(--c-text);letter-spacing:-.01em;text-wrap:balance}
+.art-meta{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text-2)}
+.art-sum{display:flex;flex-direction:column;gap:var(--sp-12);padding-top:var(--sp-4)}
+.art-sum p{font-size:var(--fs-16);line-height:var(--lh-16);color:var(--c-text)}
+.art-keys{background:var(--c-surface);border-radius:var(--r-16);box-shadow:0 0 0 1px var(--c-border);padding:var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-12);margin-top:var(--sp-4)}
+.art-keys h3{font-size:var(--fs-16);line-height:var(--lh-16);font-weight:700;color:var(--c-blue)}
+.art-keys ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-12)}
+.art-keys li{display:flex;gap:var(--sp-12);font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-text)}
+.art-keys li .ic{flex:none;color:var(--c-green-ink)}
+.art-cta{display:flex;flex-direction:column;gap:var(--sp-8);padding-top:var(--sp-8)}
+.art-cta .btn{border-radius:var(--r-full)}
 /* ---------- Signed in ---------- */
 /* Next visit card: one glance – time block, visit, clinician, place, status, and a directions button */
 .nvc{position:relative;display:flex;align-items:stretch}
