@@ -349,7 +349,7 @@ function heroMe(low){
 function visitPlan(){const a=APPTS[0],r=ROOMS[a.room],p=PBY[a.prov];
   const step=(st,t,s)=>`<li class="pl-${st}"><span class="pl-ic" aria-hidden="true">${st==="done"?icf("check_circle",20):st==="now"?ic("radio_button_unchecked",20):ic("radio_button_unchecked",20)}</span><span class="rt"><b>${t}</b>${s?`<span>${s}</span>`:""}</span></li>`;
   return `<section class="mod rise" style="--i:0" aria-labelledby="h-plan"><div class="card me-plan">
-    <div class="me-plan-head on-blue"><span class="eyebrow">You’re here for your ${a.time} visit</span><h2 id="h-plan">${a.dept}, ${r?`Suite ${r.suite}, Floor 2`:a.where}</h2><p>${esc(name(p))} · Arrive by ${a.arrive} · about ${walkMin(r)} min walk</p></div>
+    <h2 class="me-plan-t pad-x" id="h-plan">Your next steps</h2>
     <ol class="me-steps">${step("done","Checked in online","eCheck-in finished in MyChart")}${step("now","Take Elevator B to Floor 2","Elevators are past the information desk")}${step("next","Turn right to Suite 200","Show your ID at the front desk")}</ol>
     <div class="row-btns pad-x"><button class="btn btn-primary btn-sm" data-action="geo-nav" data-room="${a.room}">${ic("directions",20)}<span>Start 3D directions</span></button>
       <button class="btn btn-secondary btn-sm" data-action="appt" data-id="${a.id}">Visit details</button></div>
@@ -363,7 +363,7 @@ function visitPlan(){const a=APPTS[0],r=ROOMS[a.room],p=PBY[a.prov];
 function viewHomeMe(){
   const mods=visibleModules().filter(m=>m.id!=="mychart");
   const rest=mods.map((m,i)=>`<section class="mod rise" style="--i:${i+2}" aria-labelledby="h-${m.id}">${m.id==="tiles"?tilesMe():M[m.id]()}</section>`).join("");
-  if(wfCtx()==="facility")return `<div class="ptr" id="ptr" aria-hidden="true"></div><div class="v-inner geo-home"><div class="top">${renderAlerts()}${geoHero()}</div>
+  if(wfCtx()==="facility")return `<div class="ptr" id="ptr" aria-hidden="true"></div><div class="v-inner geo-home"><div class="top">${renderAlerts()}${geoHero({visit:APPTS[0]})}</div>
     ${visitPlan()}${nearLists()}${heroMe(true)}${rest}</div>`;
   return `<div class="ptr" id="ptr" aria-hidden="true"></div><div class="v-inner"><div class="top">${renderAlerts()}${heroMe(false)}</div>
     ${nextVisitCard()}${forYou()}${rest}</div>`;
@@ -1045,11 +1045,13 @@ function whyFocus(){
     <div class="row-btns">${goBtn("lv1-pharm")}${placeBtn("lv1-pharm","Items and services")}</div></div>`;
   return `<div class="notice warn"><span class="lead">${ic("warning",20)}</span><span class="nb"><b>If this is an emergency, call 911.</b><span>Or go to the Emergency Department. For other care today, see the doctors open today below – open times are for information.</span></span></div>`;
 }
+function visitHead(a){const r=ROOMS[a.room],p=PBY[a.prov];
+  return `<div class="gh-visit"><span class="eyebrow">You’re here for your ${a.time} visit</span><h2 id="h-geo">${a.dept}, Suite ${r.suite}, Floor ${r.floor}</h2><p>${esc(name(p))} · Arrive by ${a.arrive} · about ${walkMin(r)} min walk</p></div>`}
 function geoHero(o={}){const f=S.geoFloor||1,l=o.loc||LOCS[GEO.fac],eb=o.eyebrow||"You’re here",here=!o.loc||o.loc.id===GEO.fac&&wfCtx()==="facility";
   return `<section class="geo-hero" aria-labelledby="h-geo"><div class="m3-box" id="geo-m3"><div class="m3-host" role="img" aria-label="Interactive 3D sample map of ${esc(l.n)}, Floor ${f}${f===1?", with where you are":""}. Drag sideways to turn it."></div></div>
-    <div class="gh-top"><span class="gh-chip"><i class="gh-live" aria-hidden="true"></i><span><span class="eyebrow">${eb}</span><h2 id="h-geo">${esc(l.n)}</h2></span></span></div>
+    <div class="gh-top${o.visit?" gh-top-v":""}">${o.visit?visitHead(o.visit):`<span class="gh-chip"><i class="gh-live" aria-hidden="true"></i><span><span class="eyebrow">${eb}</span><h2 id="h-geo">${esc(l.n)}</h2></span></span>`}</div>
     <div class="gh-side" role="group" aria-label="Floor">${[7,2,1].map(n=>`<button class="gh-fl" data-action="geo-floor" data-f="${n}" aria-pressed="${f===n}" aria-label="Floor ${n}${n===1?", you are here":""}">${n}${n===1&&here?'<i aria-hidden="true"></i>':""}</button>`).join("")}</div>
-    <div class="gh-foot"><span class="tag-s">Sample 3D map · Floor ${f}</span>${o.btn!==undefined?o.btn:`<button class="btn btn-primary btn-sm" data-action="push" data-v="wayfinding" data-to="${GEO.fac}">${ic("directions",20)}<span>Get directions</span></button>`}</div></section>`}
+    <div class="gh-foot"><span class="tag-s">Sample 3D map · Floor ${f}</span>${o.visit?`<button class="btn btn-primary btn-sm" data-action="geo-nav" data-room="${o.visit.room}">${ic("directions",20)}<span>Start 3D directions</span></button>`:o.btn!==undefined?o.btn:`<button class="btn btn-primary btn-sm" data-action="push" data-v="wayfinding" data-to="${GEO.fac}">${ic("directions",20)}<span>Get directions</span></button>`}</div></section>`}
 function nearLists(){
   const R=ROOMS,docs=PROV.filter(p=>p.locs.includes(GEO.fac)).concat(PROV).filter((p,i,a)=>a.indexOf(p)===i).slice(0,3);
   const care=CARE_HERE.map(id=>R[id]).sort((a,b)=>walkMin(a)-walkMin(b));
@@ -1144,7 +1146,7 @@ function geoMount(){const t=top();
   const fl=S.geoFloor||1,plan="lv"+fl,dest=S.why==="pharm"?ROOMS["lv1-pharm"]:null;
   const box=h.parentElement,side=$(".gh-side",view),hTop=$(".gh-top",view),hFoot=$(".gh-foot",view);
   const r=el=>[el.offsetLeft-6,el.offsetTop-6,el.offsetLeft+el.offsetWidth+6,el.offsetTop+el.offsetHeight+6];
-  const ins=hTop?{top:24,bottom:box.clientHeight-hFoot.offsetTop+8,avoid:[r(hTop.firstElementChild),r(side)]}:{top:8,bottom:8};
+  const ins=hTop?{top:hTop.classList.contains("gh-top-v")?hTop.offsetTop+hTop.offsetHeight-box.offsetTop+8:24,bottom:box.clientHeight-hFoot.offsetTop+8,avoid:[r(hTop.firstElementChild),r(side)]}:{top:8,bottom:8};
   M3.mount(h,{plan,routes:dest?[[[GEO.you,[dest.cx,100]]]]:[],you:fl===1&&wfCtx()==="facility"?GEO.you:null,head:dest?[dest.cx,100]:null,flag:dest?[dest.cx,100]:null,dest:dest&&dest.id,mode:"overview",labelsTab:true},{...ins,animate:true})}
 function wayMapHTML(){const f=S.geoFloor||1;
   return `<section class="grp" aria-labelledby="wf-3d"><div class="grp-h"><h2 class="lbl-h" id="wf-3d">Inside · 3D map</h2><span class="sug-type">Sample</span></div>
