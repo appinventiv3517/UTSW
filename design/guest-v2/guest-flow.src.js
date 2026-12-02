@@ -2101,7 +2101,9 @@ $$(".seg").forEach(g=>g.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const k=g.dataset.ctl,v=b.dataset.v;
   if(k==="auth"){if(v==="in")signIn();else signOut();Object.keys(S.stacks).forEach(t=>S.stacks[t].splice(1));render("fade",{scroll:0});sayPolite(v==="in"?"Signed in as Alex Rivera":"Guest")}
   else if(k==="alerts"){S.alerts=+v;S.dismissed.clear();if(top().v==="home")rerenderKeep();const l=activeAlerts();if(l.length)sayAssert(`${l[0].label} alert: ${l[0].title}`)}
-  else if(k==="wf"){S.wf=v;S.compSeen=false;if(v==="facility"&&S.perm!=="granted"){S.perm="granted";S.osAnswer="granted"}const t=top().v;if(t==="home"||t==="wayfinding")rerenderKeep();
+  else if(k==="wf"){S.wf=v;S.compSeen=false;if(v==="facility"&&S.perm!=="granted"){S.perm="granted";S.osAnswer="granted"}const t=top().v;
+    /* Arriving at a facility from any tab or screen: go to Home, where the 3D companion opens */
+    if(v==="facility"&&S.comp&&!(S.tab==="home"&&t==="home"))switchTab("home",true);else if(t==="home"||t==="wayfinding")rerenderKeep();
     if(v!=="none")sayPolite(v==="facility"?"Showing: at a UTSW facility":"Showing: upcoming visit")}
   else if(k==="theme")setTheme(v);else if(k==="fw")S.fw=+v;else if(k==="ts")S.ts=+v;else if(k==="rm")setMotion(v==="1");
   else if(k==="perm"){S.perm=v;S.osAnswer=v==="denied"?"denied":null;if(v!=="granted"&&S.loc&&S.loc.kind==="gps")S.loc=null;rerenderAfterLoc()}

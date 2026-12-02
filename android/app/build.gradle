@@ -16,8 +16,8 @@ android {
         applicationId 'edu.utsw.mycare.prototype'
         minSdk 26
         targetSdk 35
-        versionCode 10
-        versionName '0.2.7-test'
+        versionCode 11
+        versionName '0.2.8-test'
     }
 
     signingConfigs {
