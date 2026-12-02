@@ -402,14 +402,16 @@ function viewAccount(){const p=PBY[ME.pcp];
      <button class="btn btn-ghost btn-sm" data-action="sign-out">${ic("logout",20)}<span>Sign out</span></button></div>
    <p class="fine">Your details come from MyChart and update there. This prototype uses a sample patient.</p></div>`}
 /* MyChart tab when signed in: visits from MyChart and shortcuts into MyChart */
+/* Signed in: MyChart's own (third-party) screens take over after login, so this app only hands off to them */
 function viewMyChartHub(){
   return `<div class="res-body" style="gap:var(--sp-24)">
-   <button class="card me-who press" data-action="push" data-v="account">${meAvatar(40)}<span class="rt"><b>${ME.first} ${ME.last}</b><span>Signed in to MyChart · Profile</span></span>${ic("chevron_right",20)}</button>
-   <section class="grp" aria-labelledby="mh-v"><h2 class="sec-h" id="mh-v">Upcoming visits</h2><div class="card list">
-     ${APPTS.map(a=>`<button class="row" data-action="appt" data-id="${a.id}"><span class="me-date sm"><b>${a.day||a.date.split(",")[0]}</b><span>${a.time}</span></span><span class="rt"><b>${a.type}</b><span>${a.kind==="video"?"Video visit":esc(LOCS[a.loc].n)}</span></span>${ic("chevron_right",20)}</button>`).join("")}</div></section>
-   <section class="grp" aria-labelledby="mh-m"><h2 class="sec-h" id="mh-m">In MyChart</h2><div class="card list">
-     ${[["chat","Messages"],["labs","Test results"],["medication","Medications"],["credit_card","Billing"],["calendar_month","Visit history"],["health_and_safety","Health summary"]].map(([g,l])=>`<button class="row" data-action="toast" data-kind="out" data-msg="Opens MyChart: ${l}">${well(g)}<span class="rt"><b>${l}</b>${MC_BADGE[l]?`<span>${MC_BADGE[l]}</span>`:""}</span>${MC_BADGE[l]&&MC_BADGE[l].includes("new")?`<span class="new-pill">${MC_BADGE[l].split(" ")[0]}</span>`:ic("open_in_new",20)}</button>`).join("")}</div></section>
-   <p class="fine">Visits, messages, results, and billing come from MyChart. Sample data.</p></div>`}
+   <p class="mc-lead">You’re signed in to MyChart.</p>
+   <div class="mc-card on-blue mc-hand" aria-labelledby="mc-h"><span class="mc-orb" aria-hidden="true"></span>
+     <h2 id="mc-h">Continue in MyChart</h2>
+     <p>Visits, messages, test results, medications, and billing open in MyChart’s own screens.</p>
+     <button class="mc-b mc-solid" data-action="toast" data-kind="out" data-msg="Opens MyChart’s own screens (third-party)">${ic("open_in_new",20)}<span>Open MyChart</span></button></div>
+   <button class="card me-who press" data-action="push" data-v="account">${meAvatar(40)}<span class="rt"><b>${ME.first} ${ME.last}</b><span>Signed in · Profile and sign out</span></span>${ic("chevron_right",20)}</button>
+   <p class="fine">MyChart is run by Epic; this app can’t change its screens. Your next visit also shows on Home.</p></div>`}
 function signIn(){S.compSeen=false;S.auth=true;Object.keys(S.stacks).forEach(k=>S.stacks[k].splice(1));renderTabbar()}
 function signOut(){S.auth=false;Object.keys(S.stacks).forEach(k=>S.stacks[k].splice(1));renderTabbar();syncControls()}
 let sysCb=null;

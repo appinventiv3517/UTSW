@@ -23,7 +23,7 @@ The same prototype has a signed-in mode next to the unchanged guest flow. Switch
 - **At the facility of today’s visit:** the 3D map first, then **You’re here for your 2:30 p.m. visit** (checked in online → Elevator B to Floor 2 → Suite 200, Start 3D directions), **After your visit** in the same building (lab for the ordered A1C, pharmacy for the flu shot, back to the garage), then guest nearby lists.
 - **Appointment details:** date and time, check-in status, clinician, where (or video visit), before-your-visit prep, add to calendar, reschedule and cancel in MyChart.
 - **Profile:** basic details (date of birth, phone, email, address, language), care team, preferred pharmacy, insurance, emergency contact, Edit in MyChart, Sign out.
-- **MyChart tab:** profile, upcoming visits, and shortcuts into MyChart (messages, results, medications, billing, visit history, health summary).
+- **MyChart tab:** after sign-in, MyChart shows its own third-party (Epic) screens, which this app cannot redesign. The tab is a hand-off only: “Continue in MyChart” with **Open MyChart**, plus the Profile row.
 
 The patient (Alex Rivera) and appointments are sample data standing in for MyChart.
 
