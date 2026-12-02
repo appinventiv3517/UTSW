@@ -1660,6 +1660,7 @@ window.__m3=()=>{if(M3.ok()){const v=top().v;if(v==="home"||v==="wayfinding"||v=
 function render(anim,opts={}){
   const t=top();
   screenTransition(anim,opts,()=>{
+    $("#screen").classList.toggle("no-tabs",t.v==="nav3d");
     renderAppbar();
     view.setAttribute("aria-label",t.v==="home"?"Home":TITLES[t.v]);
     view.innerHTML=t.v==="home"?viewHome():t.v==="find"?viewFind():t.v==="results"?viewResults():t.v==="profile"?viewProfile(t.id):t.v==="saved"?viewSaved():t.v==="wayfinding"?viewWayfinding():t.v==="locations"?viewLocations():t.v==="medblog"?viewMedblog():t.v==="inbox"?viewInbox():t.v==="mychart"?(S.auth?viewMyChartHub():viewMyChart()):t.v==="place"?viewPlace(t.room):t.v==="nav3d"?viewNav3d():t.v==="account"?viewAccount():t.v==="article"?viewArticle(t.i):t.v==="appt"?viewAppt(t.id):viewMenu();

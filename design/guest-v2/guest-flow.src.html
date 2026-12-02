@@ -1273,6 +1273,9 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .view:has(.n3){overflow:hidden}
 .view:has(.n3)::after{display:none}
 .n3{position:absolute;inset:0 0 calc(var(--tabbar-h) - var(--sp-8)) 0;display:block}
+/* While navigating, the tab bar steps aside and the directions card sits above the home indicator */
+.screen.no-tabs .tabbar{visibility:hidden;opacity:0;transform:translateY(24px);pointer-events:none}
+.screen.no-tabs .n3{inset:0 0 calc(var(--sp-24) + env(safe-area-inset-bottom,0px)) 0}
 .n3 .n3-map{position:absolute;inset:0;border-radius:0;box-shadow:none}
 .n3 .m3-box.tall{position:absolute;inset:0;height:auto}
 .n3 .n3-banner{position:absolute;left:var(--sp-12);right:var(--sp-12);top:var(--sp-12);z-index:2;box-shadow:0 6px 20px rgba(0,20,40,.24)}
