@@ -1235,7 +1235,7 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .n3-btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-12)}
 
 /* Home at a facility: the live 3D map is the first fold */
-.geo-hero{position:relative;height:460px;background:#DCE4EC;overflow:hidden;border-radius:0 0 var(--r-24) var(--r-24)}
+.geo-hero{position:relative;height:460px;background:#E3EAF1;overflow:hidden;border-radius:0 0 var(--r-24) var(--r-24)}
 .alerts:has(+.geo-hero){padding-bottom:var(--sp-16);border-radius:0 0 var(--r-24) var(--r-24);position:relative;z-index:1;margin-bottom:calc(var(--sp-24) * -1)}
 .alerts+.geo-hero{padding-top:var(--sp-24)}
 .alerts+.geo-hero .gh-top,.alerts+.geo-hero .gh-side{top:calc(var(--sp-24) + var(--sp-16))}
@@ -1243,7 +1243,7 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .gh-top-v{right:76px}
 .gh-visit{display:flex;flex-direction:column;gap:var(--sp-4);padding:var(--sp-12) var(--sp-16);border-radius:var(--r-16);background:var(--c-brand);color:var(--c-on-blue);box-shadow:0 8px 24px rgba(0,20,40,.24)}
 .gh-visit .eyebrow{color:var(--c-on-blue-2)}
-.gh-visit h2{font-size:var(--fs-18);line-height:var(--lh-18);font-weight:700}
+.gh-visit h2{font-size:var(--fs-18);line-height:var(--lh-18);font-weight:700;text-wrap:balance}
 .gh-visit p{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-on-blue-2)}
 .gh-chip h2{text-wrap:balance}
 .screen.dark .geo-hero{background:#0B141D}
@@ -2605,7 +2605,7 @@ const M3 = (() => {
   const slow = () => navigator.webdriver;   // automated tests: fewer frames
 
   const PAL = {
-    light: { ground: '#DCE4EC', grid: '#C5D2DE', slab: '#E6ECF2', corr: '#FFFFFF', room: '#EEF3F8', dept: '#E2ECF6', destFloor: '#BFD8EE', wall: '#FFFFFF', wallTop: '#9CB0C4', outer: '#F7F9FB', outerTop: '#7F95AB', door: '#C8B29A', glass: '#9ACAE8', furn: '#D5DEE7', seat: '#7BAFD4', metal: '#B7C3CF', lawn: '#CFE1C3', road: '#B6C2CE', line: '#FFFFFF', walkway: '#E9EEF2', tree: '#79B064', trunk: '#8A6E54', facade: '#EEF2F6', win: '#6F9CC4', roof: '#D4DCE4', garage: '#E3E8ED', car: ['#004278', '#E87722', '#8246AF', '#43B02A', '#7B6469', '#CBA052'], route: '#004278', glow: '#00A9E0', you: '#0A84D6', pin: '#E0004D', fog: '#DCE4EC', sky: '#F4F7FA', label: '#333333' },
+    light: { ground: '#CBD6E1', grid: '#B3C3D3', slab: '#A9BACB', corr: '#E2E9F0', room: '#BCCAD8', dept: '#AFC6DD', destFloor: '#9CC2E6', wall: '#A3B7CB', wallTop: '#5C7894', outer: '#9DB2C7', outerTop: '#3F5C79', door: '#C8B29A', glass: '#9ACAE8', furn: '#AEBDCC', seat: '#4F8DC2', metal: '#97A7B8', lawn: '#CFE1C3', road: '#B6C2CE', line: '#FFFFFF', walkway: '#E9EEF2', tree: '#79B064', trunk: '#8A6E54', facade: '#EEF2F6', win: '#6F9CC4', roof: '#D4DCE4', garage: '#E3E8ED', car: ['#004278', '#E87722', '#8246AF', '#43B02A', '#7B6469', '#CBA052'], route: '#004278', glow: '#00A9E0', you: '#0A84D6', pin: '#E0004D', fog: '#CBD6E1', sky: '#E3EAF1', label: '#333333' },
     dark: { ground: '#0B141D', grid: '#18293B', slab: '#132131', corr: '#1C2E40', room: '#172738', dept: '#1A3249', destFloor: '#24537C', wall: '#2B425A', wallTop: '#5F7C99', outer: '#30475F', outerTop: '#7D97B0', door: '#7A6754', glass: '#3F7BA6', furn: '#30465C', seat: '#3E7CAF', metal: '#5B6F82', lawn: '#15281C', road: '#26384A', line: '#8094A8', walkway: '#2A3D51', tree: '#2F6340', trunk: '#5A4636', facade: '#26394D', win: '#4C88BC', roof: '#2A3E53', garage: '#24364A', car: ['#8CC0EA', '#E87722', '#B07DDB', '#5CC23F', '#9C8489', '#CBA052'], route: '#4FA8EE', glow: '#00A9E0', you: '#3AB4F2', pin: '#FF4D7D', fog: '#0B141D', sky: '#0B141D', label: '#E6EDF3' }
   };
 
@@ -2624,8 +2624,8 @@ const M3 = (() => {
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(cam.fov, 1, 1, 4000);
-      const hemi = new THREE.HemisphereLight('#FFFFFF', '#A9B9C9', 0.85); scene.add(hemi);
-      const sun = new THREE.DirectionalLight('#FFFFFF', 0.75); sun.position.set(-160, 320, 140); sun.castShadow = true;
+      const hemi = new THREE.HemisphereLight('#FFFFFF', '#A9B9C9', 0.85); scene.add(hemi); scene.userData.hemi = hemi;
+      const sun = new THREE.DirectionalLight('#FFFFFF', 0.75); scene.userData.sun = sun; sun.position.set(-160, 320, 140); sun.castShadow = true;
       sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 200, bottom: -200, near: 10, far: 900 }); sun.shadow.bias = -0.0008;
       scene.add(sun); scene.add(sun.target);
       labelsEl = document.createElement('div'); labelsEl.className = 'm3-labels';
@@ -2640,6 +2640,8 @@ const M3 = (() => {
     const dark = screen.classList.contains('dark'), k = dark ? 'dark' : 'light';
     if (k !== palKey) { palKey = k; pal = PAL[k]; Object.keys(groups).forEach(key => { disposeTree(groups[key]); delete groups[key]; }); cur = { key: null, plan: null, group: null }; }
     scene.background = new THREE.Color(pal.sky);
+    // light mode: softer light so pale floors and walls keep their contrast (dark mode unchanged)
+    scene.userData.hemi.intensity = k === 'light' ? 0.62 : 0.85; scene.userData.sun.intensity = k === 'light' ? 0.6 : 0.75;
     scene.fog = new THREE.Fog(pal.fog, 520, 1500);
     return pal;
   }
