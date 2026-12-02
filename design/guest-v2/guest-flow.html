@@ -1241,10 +1241,14 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .alerts+.geo-hero .gh-top,.alerts+.geo-hero .gh-side{top:calc(var(--sp-24) + var(--sp-16))}
 .gh-chip>span{min-width:0}
 .gh-top-v{right:76px}
-.gh-visit{display:flex;flex-direction:column;gap:var(--sp-4);padding:var(--sp-12) var(--sp-16);border-radius:var(--r-16);background:var(--c-brand);color:var(--c-on-blue);box-shadow:0 8px 24px rgba(0,20,40,.24)}
+.gh-visit{display:flex;flex-direction:column;gap:2px;padding:var(--sp-12) var(--sp-16);border-radius:var(--r-16);background:var(--c-brand);color:var(--c-on-blue);box-shadow:0 8px 24px rgba(0,20,40,.24)}
+.gv-here{display:flex;align-items:center;gap:var(--sp-8)}
+.gv-here .gh-live{width:8px;height:8px}
 .gh-visit .eyebrow{color:var(--c-on-blue-2)}
 .gh-visit h2{font-size:var(--fs-18);line-height:var(--lh-18);font-weight:700;text-wrap:balance}
-.gh-visit p{font-size:var(--fs-14);line-height:var(--lh-14);color:var(--c-on-blue-2)}
+.gv-visit{display:flex;flex-direction:column;gap:2px;margin-top:var(--sp-8);padding-top:var(--sp-8);border-top:1px solid rgba(255,255,255,.22)}
+.gv-visit b{font-size:var(--fs-14);line-height:var(--lh-14);font-weight:600;text-wrap:balance}
+.gv-visit span{font-size:var(--fs-12);line-height:var(--lh-12);color:var(--c-on-blue-2)}
 .gh-chip h2{text-wrap:balance}
 .screen.dark .geo-hero{background:#0B141D}
 .geo-hero .m3-box{position:absolute;inset:0;height:auto}
@@ -2480,8 +2484,9 @@ function whyFocus(){
     <div class="row-btns">${goBtn("lv1-pharm")}${placeBtn("lv1-pharm","Items and services")}</div></div>`;
   return `<div class="notice warn"><span class="lead">${ic("warning",20)}</span><span class="nb"><b>If this is an emergency, call 911.</b><span>Or go to the Emergency Department. For other care today, see the doctors open today below – open times are for information.</span></span></div>`;
 }
-function visitHead(a){const r=ROOMS[a.room],p=PBY[a.prov];
-  return `<div class="gh-visit"><span class="eyebrow">You’re here for your ${a.time} visit</span><h2 id="h-geo">${a.dept}, Suite ${r.suite}, Floor ${r.floor}</h2><p>${esc(name(p))} · Arrive by ${a.arrive} · about ${walkMin(r)} min walk</p></div>`}
+function visitHead(a){const r=ROOMS[a.room],p=PBY[a.prov],l=LOCS[GEO.fac];
+  return `<div class="gh-visit"><span class="gv-here"><i class="gh-live" aria-hidden="true"></i><span class="eyebrow">You’re here</span></span><h2 id="h-geo">${esc(l.n)}</h2>
+    <div class="gv-visit"><b>${a.time} · ${a.dept}, Suite ${r.suite}</b><span>Floor ${r.floor} · ${esc(name(p))} · ${walkMin(r)} min walk</span></div></div>`}
 function geoHero(o={}){const f=S.geoFloor||1,l=o.loc||LOCS[GEO.fac],eb=o.eyebrow||"You’re here",here=!o.loc||o.loc.id===GEO.fac&&wfCtx()==="facility";
   return `<section class="geo-hero" aria-labelledby="h-geo"><div class="m3-box" id="geo-m3"><div class="m3-host" role="img" aria-label="Interactive 3D sample map of ${esc(l.n)}, Floor ${f}${f===1?", with where you are":""}. Drag sideways to turn it."></div></div>
     <div class="gh-top${o.visit?" gh-top-v":""}">${o.visit?visitHead(o.visit):`<span class="gh-chip"><i class="gh-live" aria-hidden="true"></i><span><span class="eyebrow">${eb}</span><h2 id="h-geo">${esc(l.n)}</h2></span></span>`}</div>

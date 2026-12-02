@@ -1045,8 +1045,9 @@ function whyFocus(){
     <div class="row-btns">${goBtn("lv1-pharm")}${placeBtn("lv1-pharm","Items and services")}</div></div>`;
   return `<div class="notice warn"><span class="lead">${ic("warning",20)}</span><span class="nb"><b>If this is an emergency, call 911.</b><span>Or go to the Emergency Department. For other care today, see the doctors open today below – open times are for information.</span></span></div>`;
 }
-function visitHead(a){const r=ROOMS[a.room],p=PBY[a.prov];
-  return `<div class="gh-visit"><span class="eyebrow">You’re here for your ${a.time} visit</span><h2 id="h-geo">${a.dept}, Suite ${r.suite}, Floor ${r.floor}</h2><p>${esc(name(p))} · Arrive by ${a.arrive} · about ${walkMin(r)} min walk</p></div>`}
+function visitHead(a){const r=ROOMS[a.room],p=PBY[a.prov],l=LOCS[GEO.fac];
+  return `<div class="gh-visit"><span class="gv-here"><i class="gh-live" aria-hidden="true"></i><span class="eyebrow">You’re here</span></span><h2 id="h-geo">${esc(l.n)}</h2>
+    <div class="gv-visit"><b>${a.time} · ${a.dept}, Suite ${r.suite}</b><span>Floor ${r.floor} · ${esc(name(p))} · ${walkMin(r)} min walk</span></div></div>`}
 function geoHero(o={}){const f=S.geoFloor||1,l=o.loc||LOCS[GEO.fac],eb=o.eyebrow||"You’re here",here=!o.loc||o.loc.id===GEO.fac&&wfCtx()==="facility";
   return `<section class="geo-hero" aria-labelledby="h-geo"><div class="m3-box" id="geo-m3"><div class="m3-host" role="img" aria-label="Interactive 3D sample map of ${esc(l.n)}, Floor ${f}${f===1?", with where you are":""}. Drag sideways to turn it."></div></div>
     <div class="gh-top${o.visit?" gh-top-v":""}">${o.visit?visitHead(o.visit):`<span class="gh-chip"><i class="gh-live" aria-hidden="true"></i><span><span class="eyebrow">${eb}</span><h2 id="h-geo">${esc(l.n)}</h2></span></span>`}</div>
