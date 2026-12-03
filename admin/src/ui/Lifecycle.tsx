@@ -114,7 +114,10 @@ export function LifecyclePanel(o: LifecycleProps) {
       return;
     }
     if (key === 'discardDraft') {
-      const c = await confirmDialog({ title: 'Discard the saved draft?', body: <p>The draft is deleted{r.production ? ` and the editor goes back to production v${r.production}` : ''}. Demo and production don’t change.</p>, confirmLabel: 'Discard draft', variant: 'danger' });
+      const back = dataAt(r, 'demo') || dataAt(r, 'production'), lost = back && r.draft ? o.describe(back, r.draft.data) : [];
+      const c = await confirmDialog({ title: 'Discard the saved draft?', body: <>
+        <p>You’re discarding the saved draft of 1 {o.noun}: <b>{r.name}</b>{r.draft ? <>, saved {fmtDateTime(r.draft.updatedAt)}</> : null}.{back ? ` The editor goes back to ${r.demo && r.demo !== r.production ? `demo v${r.demo}` : `production v${r.production}`}.` : ''} Demo and production don’t change.</p>
+        {lost.length ? <><h3 className="sub-h">{lost.length === 1 ? 'This change is lost' : `These ${lost.length} changes are lost`}</h3><ChangeList items={lost} /></> : null}</>, confirmLabel: 'Discard draft', variant: 'danger' });
       if (c.ok) run(() => ConfigService.discardDraft(r.id), 'Draft discarded.', 'discardDraft');
       return;
     }
@@ -140,7 +143,7 @@ export function LifecyclePanel(o: LifecycleProps) {
       return;
     }
     if (key === 'changes') {
-      const c = await confirmDialog({ title: `Request changes to demo v${r.demo}?`, body: <p>The demo version goes back to a draft with your comment, so it can be fixed and deployed again. Production doesn’t change.</p>, confirmLabel: 'Request changes', comment: { label: 'What needs to change', required: true } });
+      const c = await confirmDialog({ title: `Request changes to demo v${r.demo}?`, body: <p>The demo version goes back to a draft with your comment, so it can be fixed and deployed again. Production doesn’t change.</p>, confirmLabel: 'Request changes', comment: { label: 'Comment', required: true } });
       if (c.ok) run(() => ConfigService.requestChanges(r.id, c.comment), 'Changes requested. The demo version is back in draft.', 'changes');
       return;
     }
@@ -172,35 +175,18 @@ export function LifecyclePanel(o: LifecycleProps) {
 }
 const BUSY: Record<string, string> = { save: 'Saving draft', review: 'Requesting review', deploy: 'Deploying to demo', direct: 'Publishing', publish: 'Publishing' };
 
-/* ---------- Change history: versions and events, with rollback where the type supports it ---------- */
-export function HistoryCard({ rec, describe, onSaved, hostId = 'hist' }: { rec: ConfigRecord; describe: (a: Data | null, b: Data) => string[]; onSaved: (rec: ConfigRecord) => void; hostId?: string }) {
+/* ---------- Change history: versions and events ---------- */
+export function HistoryCard({ rec, describe, hostId = 'hist' }: { rec: ConfigRecord; describe: (a: Data | null, b: Data) => string[]; onSaved: (rec: ConfigRecord) => void; hostId?: string }) {
   const [view, setView] = useState<'versions' | 'events'>('versions');
-  const [busyV, setBusyV] = useState<number | null>(null);
-  const type = CONFIG_TYPES[rec.type];
-  const canRb = type.supportsRollback && canAct(Session.role(), type.area, 'rollback');
-  const rollback = async (version: number, fromRow: boolean) => {
-    const r = rec;
-    const c = await confirmDialog({ title: `Roll back to v${version}?`, wide: true,
-      body: <><p>This creates version {r.nextVersion} with the contents of v{version} and puts it on demo and production. Production v{r.production} stays in the history.</p>
-        <h3 className="sub-h">Changes from production v{r.production}</h3><ChangeList items={describe(dataAt(r, 'production'), r.versions[version].data)} /></>,
-      confirmLabel: `Roll back to v${version}`, variant: 'danger', comment: { label: 'Reason for the rollback', required: true } });
-    if (!c.ok) return;
-    if (fromRow) setBusyV(version);
-    try {
-      const out = await ConfigService.rollback(r.id, version, c.comment); setBusyV(null); onSaved(out);
-      toast(`Rolled back. Production is now v${out.production}, a copy of v${version}.`, { kind: 'success' });
-      requestAnimationFrame(() => document.getElementById(`${hostId}-h`)?.focus());
-    } catch (err) { setBusyV(null); toast((err as Error).message, { kind: 'error', ms: 8000 }); }
-  };
-  /* Versions: every saved version, where it is now, what it changes, and a way back to it */
+  /* Versions: every saved version, where it is now, and what it changes */
   const where = (v: number) => <>{rec.production === v ? <Badge kind="production" text="In production" /> : null}{rec.demo === v && rec.demo !== rec.production ? <Badge kind="demo" text="On demo" /> : null}
     {rec.versions[v].rollbackOf ? <Badge kind="pending" text={`Copy of v${rec.versions[v].rollbackOf}`} /> : null}</>;
   const hasWhere = (v: number) => rec.production === v || (rec.demo === v && rec.demo !== rec.production) || !!rec.versions[v].rollbackOf;
   const viewVersion = (v: number) => {
-    const ver = rec.versions[v], ok = canRb && v !== rec.production;
+    const ver = rec.versions[v];
     openModal({ wide: true, render: ({ close }) => (
       <ModalFrame title={`Version ${v}`} close={close}
-        actions={<><Btn label="Close" variant="text" data-close="" onClick={close} />{ok && <Btn label={`Roll back to v${v}`} icon="history" variant="danger" data-vrb={v} onClick={() => { close(); rollback(v, false); }} />}</>}>
+        actions={<Btn label="Close" variant="text" data-close="" onClick={close} />}>
         <dl className="facts cols"><dt>Saved</dt><dd>{fmtDateTime(ver.updatedAt)} by {UserService.name(ver.updatedBy)}</dd><dt>Comment</dt><dd>{ver.comment || <span className="muted">None</span>}</dd>
           <dt>Where</dt><dd>{hasWhere(v) ? where(v) : <span className="muted">Not on demo or production</span>}</dd></dl>
         <h3 className="sub-h">{v === rec.production ? 'This is the version in production' : `Compared with production v${rec.production}`}</h3>
@@ -224,8 +210,7 @@ export function HistoryCard({ rec, describe, onSaved, hostId = 'hist' }: { rec: 
               { key: 'comment', label: 'Comment', render: x => x.comment || <span className="muted">None</span>, cls: 'wrap' },
               { key: 'where', label: 'Where', render: x => <span className="badges">{where(x.version)}</span> },
               { key: 'acts', label: 'Actions', hideLabel: true, render: x => <span className="row-acts">
-                <Btn label="View" icon="visibility" variant="text" size="sm" data-vview={x.version} aria-label={`View version ${x.version}`} onClick={() => viewVersion(x.version)} />
-                {canRb && x.version !== rec.production && <Btn label="Roll back" icon="history" variant="text" size="sm" data-rollback={x.version} aria-label={`Roll back to version ${x.version}`} busy={busyV === x.version} busyLabel="Rolling back" onClick={() => rollback(x.version, true)} />}</span> }
+                <Btn label="View" icon="visibility" variant="text" size="sm" data-vview={x.version} aria-label={`View version ${x.version}`} onClick={() => viewVersion(x.version)} /></span> }
             ]} />
         </div>
         <div id={hostId} hidden={view !== 'events'}>
@@ -243,9 +228,7 @@ export function HistoryCard({ rec, describe, onSaved, hostId = 'hist' }: { rec: 
               { key: 'environment', label: 'Environment', render: e => <Badge kind={e.environment} /> },
               { key: 'version', label: 'Version', sortable: true, sortValue: e => e.version || 0, render: e => e.version ? `v${e.version}` : <span className="muted">–</span>, cls: 'num' },
               { key: 'by', label: 'By', render: e => UserService.name(e.by) },
-              { key: 'comment', label: 'Comment', render: e => e.comment || <span className="muted">None</span>, cls: 'wrap' },
-              { key: 'acts', label: 'Actions', hideLabel: true, render: e => canRb && e.environment === 'production' && e.version && e.version !== rec.production && rec.versions[e.version]
-                ? <Btn label={`Roll back to v${e.version}`} icon="history" variant="text" data-rollback={e.version} busy={busyV === e.version} busyLabel="Rolling back" onClick={() => rollback(e.version!, true)} /> : null }
+              { key: 'comment', label: 'Comment', render: e => e.comment || <span className="muted">None</span>, cls: 'wrap' }
             ]} />
         </div>
       </div>
