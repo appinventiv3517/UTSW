@@ -100,7 +100,9 @@ function layout(f, flow, pad, hints) {
   else if (lead > E && near(lead, trail, 1) && /center/.test(hints.jc || '') ) pa = 'CENTER';
   else if (lead > E && near(trail, 0) && /end/.test(hints.jc || '')) pa = 'MAX';
   else if (lead > E && near(lead, trail, 1) && gaps.every(g => near(g, gap))) pa = 'CENTER';
-  if (pa === 'MIN') { p[padS] = r2(Math.max(0, pad[padS] + lead)); p[padE] = r2(Math.max(0, pad[padE] + trail)); }
+  /* Space left over at the end is free space, not padding: the frame keeps its size (fixed or Fill) and the content
+     stays at the start. Writing it as padding would leave no room when Figma's text renders a little wider */
+  if (pa === 'MIN') { p[padS] = r2(Math.max(0, pad[padS] + lead)); }
   if (pa === 'MAX') { p[padE] = r2(pad[padE] + trail); }
   /* Counter axis: each child's offsets from the inner edges */
   const info = flow.map(c => { const o = c._b[P.cs] - iCS, e = iCS + iCL - (c._b[P.cs] + c._b[P.cl]); return { c, o, e, fill: near(o, 0) && near(e, 0) && c._b[P.cl] > 0 }; });
@@ -116,7 +118,7 @@ function layout(f, flow, pad, hints) {
     /* A child pulled into the padding (negative margin) eats into it; padding never goes below 0 */
     if (pad[padCS] + m < 0) m = -pad[padCS];
     p[padCS] = r2(pad[padCS] + m);
-    const minE = Math.min(...info.map(i => i.e)); p[padCE] = r2(Math.max(0, pad[padCE] + minE));
+    /* Counter-axis free space likewise stays free; only the CSS padding is kept */
   } else if (ca === 'MAX') {
     const me = Math.min(...loose.map(i => i.e)); p[padCE] = r2(pad[padCE] + Math.max(0, me));
   }
@@ -157,9 +159,14 @@ function layout(f, flow, pad, hints) {
   const hugP = p[padS] + p[padE] + sumP, hugC = p[padCS] + p[padCE] + maxC;
   if (dir === 'H') { f._hugW = hugP; f._hugH = hugC; } else { f._hugH = hugP; f._hugW = hugC; }
   /* Child sizing along both axes */
+  /* Figma shares free space equally between Fill children; flex-grow shares it by content size. Fill is used only
+     when every growing child ends up the same size, otherwise they keep their sizes */
+  const growers = out.filter(c => c._hints && c._hints.fg > 0);
+  const growEqual = growers.length < 2 || growers.every(c => near(c._b[P.l], growers[0]._b[P.l], 1));
   out.forEach(c => {
     const inf = info[flow.indexOf(c)] || { fill: !!c._cfill };
-    const grow = (c._hints && c._hints.fg > 0) || false;
+    /* A growing child fills only when the row has no free space left at its end (max-width can stop a grower short) */
+    const grow = (c._hints && c._hints.fg > 0 && growEqual && (pa !== 'MIN' || near(trail, 0, 1))) || false;
     const primFill = grow;
     const cr = inf.fill || c._cfill;
     const hp = dir === 'H' ? c._hugW : c._hugH, hc = dir === 'H' ? c._hugH : c._hugW;
@@ -219,6 +226,9 @@ function place(n, x, y, w, h, errs, path) {
     const tol = n.k === 'T' ? 2 : 1;
     const dx = Math.abs(x - b.x), dy = Math.abs(y - b.y), dw = Math.abs(w - b.w), dh = Math.abs(h - b.h);
     const wOk = n.k === 'T' && n.auto === 'WH' ? true : dw <= tol;
+    /* Centered one-line text: the glyphs sit at the box's center, so the centers must match, not the edges */
+    const cOk = n.k === 'T' && n.al === 'CENTER' && n._single && Math.abs((x + w / 2) - (b.x + b.w / 2)) <= 1 && dy <= tol && dh <= tol;
+    if (cOk) return;
     if (dx > tol || dy > tol || !wOk || dh > tol) errs.push(`${path} ${n.n}: Figma ${r2(x)},${r2(y)} ${r2(w)}×${r2(h)} vs browser ${b.x},${b.y} ${b.w}×${b.h}`);
   }
   if (n.k !== 'F') return;

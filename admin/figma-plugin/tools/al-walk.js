@@ -57,6 +57,9 @@ window.__alWalk = function (opts) {
     const bw = ['Top', 'Right', 'Bottom', 'Left'].map(k => /none|hidden/.test(cs[`border${k}Style`]) ? 0 : px(cs[`border${k}Width`]));
     const bc = ['Top', 'Right', 'Bottom', 'Left'].map(k => color(cs[`border${k}Color`]));
     if (bw.some((w, i) => w > 0 && bc[i])) { const i = bw.findIndex((w, k) => w > 0 && bc[k]); out.st = { c: bc[i], w: bw.map((w, k) => bc[k] ? w : 0), dash: /dash|dot/.test(cs.borderTopStyle) ? 1 : 0 }; }
+    /* An outline (the dashed Draft badge) is a stroke too: inside when its offset pulls it in */
+    const ow = /none/.test(cs.outlineStyle) ? 0 : px(cs.outlineWidth), oc = color(cs.outlineColor);
+    if (!out.st && ow > 0 && oc) out.st = { c: oc, w: [ow, ow, ow, ow], out: px(cs.outlineOffset) + ow > 0.01 ? 1 : 0, dash: /dash|dot/.test(cs.outlineStyle) ? 1 : 0 };
     const fx = [];
     shadows(cs.boxShadow).forEach(sh => {
       /* A spread-only shadow is how the portal draws thin outlines: an outside or inside stroke */
@@ -99,7 +102,7 @@ window.__alWalk = function (opts) {
       const cs = getComputedStyle(n);
       if (cs.display === 'none') continue;
       if (n.classList.contains('vh')) continue;
-      if (!/^inline$/.test(cs.display) || INLINE_BOX.has(n.tagName) || n.classList.contains('ms') || hasPaint(boxStyle(cs, n)) || px(cs.paddingLeft) + px(cs.paddingRight) > 0) return false;
+      if (!(/^inline$/.test(cs.display) || (/^inline-(flex|block)$/.test(cs.display) && !n.children.length)) || INLINE_BOX.has(n.tagName) || n.classList.contains('ms') || hasPaint(boxStyle(cs, n)) || px(cs.paddingLeft) + px(cs.paddingRight) > 0) return false;
       const sub = inlineOnly(n); if (sub === false) return false; if (sub) text = true;
     }
     return text ? true : null;
