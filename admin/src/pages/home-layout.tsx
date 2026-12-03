@@ -59,7 +59,7 @@ export function HomeLayoutPage(_: PageProps) {
   return (
     <div className="page hl">
       <PageHead crumbs={[['Home Screen', null]]} title="Home screen layout" lede="Choose which modules patients see on the home screen, and in what order." />
-      <FeatureBar types={['homeLayout']} />
+      <FeatureBar types={['homeLayout']} direct={false} />
       <div className="tabs" role="tablist" aria-label="Audience" ref={tabs}>{AUDIENCES.map(([k, l], i) => (
         <button key={k} type="button" role="tab" id={`aud-${k}`} aria-controls="aud-panel" aria-selected={k === aud} tabIndex={k === aud ? 0 : -1} data-aud={k}
           onClick={() => pick(k)} onKeyDown={e => key(e, i)}>{l}</button>))}</div>
@@ -120,7 +120,7 @@ function LayoutEditor({ aud, rec0, dirtyRef }: { aud: 'guest' | 'authenticated';
   };
   /* While there are unsaved edits, the Publishing bar can save them as a draft and deploy or publish it */
   const saveRef = useRef(save); saveRef.current = save;
-  const pendingRef = useRef({ type: 'homeLayout', save: () => saveRef.current(true) });
+  const pendingRef = useRef({ type: 'homeLayout', id: rec.id, save: () => saveRef.current(true) });
   useEffect(() => { Pending.set(dirty && !ro ? pendingRef.current : null); }, [dirty, ro]);
   useEffect(() => () => Pending.set(null), []);
   const discard = async () => {
@@ -231,8 +231,7 @@ function LayoutEditor({ aud, rec0, dirtyRef }: { aud: 'guest' | 'authenticated';
             <Card title={`${audLabel} home modules`} titleId="ed-h" headTabIndex={-1}
               actions={ro ? <Badge kind="fixed" text="View only" /> : <>
                 <span id="lc-badges">{dirty && <Badge kind="unsaved" />}</span>
-                {dirty && <Btn label="Discard changes" variant="text" size="sm" data-hl="discard" onClick={discard} />}
-                <Btn label="Save draft" icon="save" variant="primary" size="sm" data-hl="save" disabled={!dirty} busy={busy} busyLabel="Saving draft" onClick={() => save()} /></>}>
+                {dirty && <Btn label="Discard changes" variant="text" size="sm" data-hl="discard" onClick={discard} />}</>}>
               <h3 className="sub-h" id="pin-h">Pinned to the top</h3>
               <ul className="pin-list" aria-labelledby="pin-h">{HOME_FIXED.map(f => (
                 <li key={f.id} className="pin-row" data-pin={f.id}><span className="mod-pos" aria-hidden="true">–</span><span className="mod-ic"><Icon name={f.icon} size={20} /></span>

@@ -66,8 +66,8 @@ export const useDb = (): number => useSyncExternalStore(onDbChange, getDbVersion
 /* Unsaved changes on the page now: the Publishing bar and the browser's leave warning read it */
 export const Unsaved = { on: false };
 /* An editor on the same page as the Publishing bar registers how to save its unsaved edits as a draft, so the bar
-   can offer to deploy or publish them: it saves first, then moves the draft. Listeners re-render the bar. */
-type PendingSave = { type: string; save: () => Promise<boolean> };
+   can deploy or publish them: once the person confirms, it saves them, then moves them. Listeners re-render the bar. */
+type PendingSave = { type: string; id: string; save: () => Promise<boolean> };
 const pendingSubs = new Set<() => void>();
 export const Pending = {
   now: null as PendingSave | null,
