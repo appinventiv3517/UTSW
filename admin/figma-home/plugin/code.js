@@ -88,7 +88,7 @@ async function build(a, parent) {
     inst.resize(s, s);
     if (comp) for (const v of inst.findAllWithCriteria({ types: ['VECTOR', 'BOOLEAN_OPERATION'] })) v.fills = [paint(a[4], 'fill')];
     if (Math.abs(w - h) > 0.5 || Math.abs(s - w) > 0.5) {
-      n = figma.createAutoLayout('HORIZONTAL', { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'CENTER' });
+      n = createAL('HORIZONTAL', { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'CENTER' });
       n.fills = []; n.resize(w, h); n.primaryAxisSizingMode = 'FIXED'; n.counterAxisSizingMode = 'FIXED';
       n.appendChild(inst); n.name = 'icon/' + name;
     } else { n = inst; n.name = 'icon/' + name; }
@@ -98,7 +98,7 @@ async function build(a, parent) {
     n.resize(w, h); n.name = name || 'logo'; n.clipsContent = false;
   } else if (kind === 'C') {
     const [, , , , t, on, ci] = a;
-    n = figma.createAutoLayout('HORIZONTAL', { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'CENTER' });
+    n = createAL('HORIZONTAL', { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'CENTER' });
     n.resize(w, h); n.primaryAxisSizingMode = 'FIXED'; n.counterAxisSizingMode = 'FIXED';
     n.name = t === 'r' ? (on ? 'radio/on' : 'radio/off') : (on ? 'checkbox/on' : 'checkbox/off');
     n.fills = [on && t === 'c' ? paint(ci, 'fill') : { type: 'SOLID', color: { r: 1, g: 1, b: 1 } }];
@@ -158,8 +158,8 @@ function keepSingles() { let k = 0; for (const [t, lh] of singles) if (t.textAut
 
 return { build, keepSingles, count: () => count };
 }
-/* figma.createAutoLayout is a use_figma helper; the plugin runtime may not have it */
-if (typeof figma.createAutoLayout !== 'function') figma.createAutoLayout = (dir, o = {}) => {
+/* figma.createAutoLayout is a use_figma helper; the plugin runtime has no such call (and figma can't be extended) */
+const createAL = (dir, o = {}) => {
   const f = figma.createFrame(); f.layoutMode = dir; f.primaryAxisSizingMode = 'AUTO'; f.counterAxisSizingMode = 'AUTO'; f.fills = [];
   Object.assign(f, o); return f;
 };
@@ -173,7 +173,7 @@ async function main() {
   const B0 = await __B(ICON, {});
   const old = cpage.children.filter(n => n.name === 'Admin shell' || /^__(code|data|logo) \(temporary\)$/.test(n.name));
   const at = old.find(n => n.name === 'Admin shell');
-  const shell = figma.createAutoLayout('VERTICAL', { name: 'Admin shell', itemSpacing: 64 });
+  const shell = createAL('VERTICAL', { name: 'Admin shell', itemSpacing: 64 });
   shell.paddingTop = shell.paddingBottom = shell.paddingLeft = shell.paddingRight = 64;
   cpage.appendChild(shell);
   shell.x = at ? at.x : cpage.children.reduce((e, n) => Math.max(e, n.x + n.width), 0) + 200; shell.y = at ? at.y : 0;

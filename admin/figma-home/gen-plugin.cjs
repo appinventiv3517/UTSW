@@ -8,7 +8,7 @@ const [, , PK, IDS] = process.argv;
 const rd = f => JSON.parse(fs.readFileSync(path.join(PK, f), 'utf8'));
 const common = rd('common.json'), comps = rd('comps.json');
 const ids = JSON.parse(fs.readFileSync(IDS, 'utf8'));
-const builder = fs.readFileSync(path.join(__dirname, 'builder.js'), 'utf8');
+const builder = fs.readFileSync(path.join(__dirname, 'builder.js'), 'utf8').replace(/figma\.createAutoLayout\(/g, 'createAL(');
 const src = fs.readFileSync(path.join(__dirname, 'gen.cjs'), 'utf8');
 const V = eval('(' + src.match(/const V = (\{[\s\S]*?\n\});/)[1] + ')');
 const TS = eval('(' + src.match(/const TS = (\{[\s\S]*?\n\});/)[1] + ')');
@@ -26,8 +26,8 @@ async function __B(ICON, COMP) {
 ${builder}
 return { build, keepSingles, count: () => count };
 }
-/* figma.createAutoLayout is a use_figma helper; the plugin runtime may not have it */
-if (typeof figma.createAutoLayout !== 'function') figma.createAutoLayout = (dir, o = {}) => {
+/* figma.createAutoLayout is a use_figma helper; the plugin runtime has no such call (and figma can't be extended) */
+const createAL = (dir, o = {}) => {
   const f = figma.createFrame(); f.layoutMode = dir; f.primaryAxisSizingMode = 'AUTO'; f.counterAxisSizingMode = 'AUTO'; f.fills = [];
   Object.assign(f, o); return f;
 };
@@ -41,7 +41,7 @@ async function main() {
   const B0 = await __B(ICON, {});
   const old = cpage.children.filter(n => n.name === 'Admin shell' || /^__(code|data|logo) \\(temporary\\)$/.test(n.name));
   const at = old.find(n => n.name === 'Admin shell');
-  const shell = figma.createAutoLayout('VERTICAL', { name: 'Admin shell', itemSpacing: 64 });
+  const shell = createAL('VERTICAL', { name: 'Admin shell', itemSpacing: 64 });
   shell.paddingTop = shell.paddingBottom = shell.paddingLeft = shell.paddingRight = 64;
   cpage.appendChild(shell);
   shell.x = at ? at.x : cpage.children.reduce((e, n) => Math.max(e, n.x + n.width), 0) + 200; shell.y = at ? at.y : 0;
