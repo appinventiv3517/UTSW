@@ -1,0 +1,9 @@
+{
+  "name": "UTSW MyCare Admin – Home Screen tidy",
+  "id": "utsw-mycare-home-tidy",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
