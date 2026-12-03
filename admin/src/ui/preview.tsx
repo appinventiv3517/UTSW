@@ -115,7 +115,7 @@ function useFitPreview(aside: React.RefObject<HTMLElement>) {
     let ro: ResizeObserver;
     const fit = () => {
       if (!grid.isConnected) { ro.disconnect(); return; }
-      phone.style.removeProperty('--s'); phone.style.removeProperty('--ph');
+      phone.style.removeProperty('--s'); phone.style.removeProperty('--ph'); el.style.removeProperty('min-height');
       const tail = last(); if (tail) tail.style.removeProperty('min-height');
       if (getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length < 2) return;
       const max = parseFloat(getComputedStyle(phone).getPropertyValue('--s')) || .8;
@@ -126,6 +126,8 @@ function useFitPreview(aside: React.RefObject<HTMLElement>) {
       if (scales && s < max - .002) phone.style.setProperty('--s', s.toFixed(3));
       const short = el.offsetHeight - left.offsetHeight;
       if (short > 1 && tail) tail.style.minHeight = `${tail.offsetHeight + short}px`;
+      /* The phone is already full size and the editor is still taller: the preview card grows to end level with it */
+      else if (short < -1 && scales) el.style.minHeight = `${left.offsetHeight}px`;
     };
     ro = new ResizeObserver(() => requestAnimationFrame(fit));
     ro.observe(left); const ctl = el.querySelector('.pv-ctl'); if (ctl) ro.observe(ctl);

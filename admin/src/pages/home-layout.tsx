@@ -232,10 +232,6 @@ function LayoutEditor({ aud, rec0, dirtyRef }: { aud: 'guest' | 'authenticated';
               actions={ro ? <Badge kind="fixed" text="View only" /> : <>
                 <span id="lc-badges">{dirty && <Badge kind="unsaved" />}</span>
                 {dirty && <Btn label="Discard changes" variant="text" size="sm" data-hl="discard" onClick={discard} />}</>}>
-              <h3 className="sub-h" id="pin-h">Pinned to the top</h3>
-              <ul className="pin-list" aria-labelledby="pin-h">{HOME_FIXED.map(f => (
-                <li key={f.id} className="pin-row" data-pin={f.id}><span className="mod-pos" aria-hidden="true">–</span><span className="mod-ic"><Icon name={f.icon} size={20} /></span>
-                  <span className="mod-txt"><span className="mod-t">{f.label}</span><span className="mod-d">{f.desc}{'link' in f && f.link ? <> <a className="text-link" href={`#${f.link}`}>Manage</a></> : null}</span></span><Badge kind="fixed" text="Pinned" /></li>))}</ul>
               <h3 className="sub-h" id="ord-h" tabIndex={-1}>Modules, in order</h3>
               <p className="hint-line" id="drag-help">{ro ? 'Hidden modules keep their place but patients don’t see them.' : 'Drag a handle to reorder, or focus it and use the arrow keys. Hidden modules keep their place but patients don’t see them.'}</p>
               {n ? <>
