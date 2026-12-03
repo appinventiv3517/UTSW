@@ -279,7 +279,7 @@ const osRM=window.matchMedia("(prefers-reduced-motion: reduce)");
 const MODS={
  tiles:{name:"Quick links",meta:"Six tiles · Wayfinding and locations, then four MyChart tasks"},
  featured:{name:"MedBlog",meta:"Carousel · three stories"},
- campaign:{name:"Campaign banner · Flu shots",meta:"Live Oct. 1 – Nov. 30"},
+ campaign:{name:"Campaign banners · Flu shots, heart health, screenings",meta:"Live Oct. 1 – Dec. 31"},
  resources:{name:"Services and resources",meta:"Video visits and patient resources"},
  mychart:{name:"MyChart sign-in card",meta:"Guest only"},
  announcements:{name:"Announcements",meta:"Newest first"},
@@ -599,11 +599,19 @@ M.featured=()=>`<div class="mod-head"><h2 class="sec-h" id="h-featured">MedBlog<
     return `<li class="mb-item"><button class="card mb-card press" data-action="article" data-i="${bi}">
       <span class="mb-art ${t}" aria-hidden="true"><i class="r1"></i><i class="r2"></i><span class="mb-ic">${icf(g)}</span><span class="mb-read">${ic("schedule",16)}${b.m.replace(" read","")}</span></span>
       <span class="mb-txt"><span class="mb-cat">${esc(b.cat)}</span><span class="mb-t">${esc(b.t)}</span><span class="mb-d">${b.d}</span></span></button></li>`}).join("")}</ul>`;
-M.campaign=()=>`<div class="campaign cp"><span class="cp-glow" aria-hidden="true"></span><span class="cp-glass" aria-hidden="true"></span><span class="cp-sheen" aria-hidden="true"></span>
-  <span class="cp-badge" aria-hidden="true"><i class="cp-ring"></i><span class="cp-core">${ic("syringe",24,"cp-ic")}</span></span>
-  <span class="eyebrow">Flu season</span><h2 id="h-campaign">Flu shots are here</h2>
-  <p>Walk-in flu shot clinics are open weekdays, 8 a.m. to 5 p.m., through Dec.&nbsp;18.</p>
-  <button class="btn btn-white press cp-cta" data-action="run" data-q="Primary care"><span>Find a flu shot clinic</span>${ic("arrow_forward",20)}</button></div>`;
+/* Campaigns: several at once, as a swipeable row of banners with page dots (sample content) */
+const CAMPAIGNS=[
+ {tone:"blue",ic:"syringe",eb:"Flu season",t:"Flu shots are here",p:"Walk-in flu shot clinics are open weekdays, 8 a.m. to 5 p.m., through Dec.&nbsp;18.",cta:"Find a flu shot clinic",act:`data-action="run" data-q="Primary care"`},
+ {tone:"purple",ic:"monitor_heart",eb:"Heart health",t:"Free blood pressure checks",p:"Stop by a UTSW pharmacy on Saturdays in December, 9&nbsp;a.m. to noon. No appointment needed.",cta:"See locations",act:`data-action="push" data-v="locations"`},
+ {tone:"teal",ic:"health_and_safety",eb:"Screenings",t:"Mammograms, now on Saturdays",p:"Book a screening mammogram at Lakeview or Richardson. Most plans cover one a year.",cta:"Schedule in MyChart",act:`data-action="toast" data-kind="out" data-msg="Opens screening scheduling in MyChart"`}
+];
+M.campaign=()=>`<h2 class="sr-only" id="h-campaign">Campaigns</h2>
+  <ul class="h-scroll cp-track" id="cp-track" aria-label="Campaigns, ${CAMPAIGNS.length} items, swipe for more">${CAMPAIGNS.map((c,i)=>`<li class="cp-slide" aria-label="${i+1} of ${CAMPAIGNS.length}"><div class="campaign cp cp-${c.tone}"><span class="cp-glow" aria-hidden="true"></span><span class="cp-glass" aria-hidden="true"></span><span class="cp-sheen" aria-hidden="true"></span>
+  <span class="cp-badge" aria-hidden="true"><i class="cp-ring"></i><span class="cp-core">${ic(c.ic,24,"cp-ic")}</span></span>
+  <span class="eyebrow">${c.eb}</span><h3>${c.t}</h3>
+  <p>${c.p}</p>
+  <button class="btn btn-white press cp-cta" ${c.act}><span>${c.cta}</span>${ic("arrow_forward",20)}</button></div></li>`).join("")}</ul>
+  <div class="dots cp-dots" aria-hidden="true">${CAMPAIGNS.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`;
 M.resources=()=>`<div class="mod-head"><h2 class="sec-h" id="h-resources">Services and resources</h2></div>
   <div class="h-scroll svc-row">${RESOURCES.map(([g,c,t,d,msg],i)=>`<button class="card svc press" data-action="toast" data-kind="go" data-msg="${msg}">
     <span class="svc-art a${i%3}" aria-hidden="true"><i class="s1"></i><i class="s2"></i>${ic(g,24,"svc-ic")}</span>
@@ -2329,6 +2337,7 @@ function onScroll(){
 view.addEventListener("scroll",onScroll,{passive:true});
 function carouselScale(){}
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="car-scroll")requestAnimationFrame(()=>carouselScale(e.target))},true);
+document.addEventListener("scroll",e=>{if(!e.target||e.target.id!=="cp-track")return;const tr=e.target;requestAnimationFrame(()=>{const k=slideIndex(tr);$$(".cp-dots i",tr.parentElement).forEach((d,i)=>d.classList.toggle("on",i===k))})},true);
 
 /* Results count runs up to its value */
 function tick(root){

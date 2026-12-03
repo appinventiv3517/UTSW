@@ -543,8 +543,8 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 
 .campaign{background:var(--c-brand);color:var(--c-on-blue);border-radius:var(--r-16);padding:var(--sp-24) var(--sp-16);display:flex;flex-direction:column;gap:var(--sp-16);position:relative;overflow:hidden}
 .campaign .eyebrow{color:var(--c-on-blue-2)}
-.campaign>.eyebrow+h2,.campaign>h2+p{margin-top:calc(var(--sp-12) * -1)}
-.campaign h2{font-size:var(--fs-24);line-height:var(--lh-24);font-weight:700;max-width:75%;text-wrap:balance}
+.campaign>.eyebrow+h2,.campaign>h2+p,.campaign>.eyebrow+h3,.campaign>h3+p{margin-top:calc(var(--sp-12) * -1)}
+.campaign :is(h2,h3){font-size:var(--fs-24);line-height:var(--lh-24);font-weight:700;max-width:75%;text-wrap:balance}
 .campaign p{color:var(--c-on-blue-2);max-width:80%}
 .campaign .btn{align-self:flex-start}
 .campaign .btn:focus-visible{outline-color:var(--c-on-blue)}
@@ -1061,7 +1061,7 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .cp-core{transform:scaleX(-1);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(255,255,255,.10));box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 6px 18px rgba(0,20,40,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .cp-core svg.cp-ic{width:30px;height:30px;color:#FFFFFF;animation:cpRock 3.2s ease-in-out infinite;transform-origin:50% 60%}
 @keyframes cpRock{0%,100%{transform:rotate(0deg) translateY(0)}25%{transform:rotate(-10deg) translateY(-2px)}50%{transform:rotate(0deg) translateY(0)}75%{transform:rotate(8deg) translateY(-1px)}}
-.campaign.cp h2{font-size:var(--fs-24);line-height:var(--lh-24);max-width:calc(100% - 76px)}
+.campaign.cp :is(h2,h3){font-size:var(--fs-24);line-height:var(--lh-24);max-width:calc(100% - 76px)}
 .campaign.cp .eyebrow{color:#FFFFFF;letter-spacing:.08em;padding-top:var(--sp-8)}
 .campaign.cp p{color:var(--c-on-blue-2);max-width:none}
 .cp-cta{border-radius:var(--r-full);padding-inline:var(--sp-24) var(--sp-16);gap:var(--sp-8);box-shadow:0 6px 16px rgba(0,20,40,.24);color:var(--c-brand)}
@@ -1080,6 +1080,16 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 @keyframes cpCta{0%{transform:translateX(-100%)}30%,100%{transform:translateX(100%)}}
 .cp-core::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%);pointer-events:none}
 .cp-core{position:relative}
+/* Several campaigns: one banner per page, the next one peeks in */
+.cp-track{list-style:none;margin-block:0;align-items:stretch}
+.cp-slide{flex:0 0 calc(100% - 24px);scroll-snap-align:start;display:flex}
+.cp-slide>.campaign{flex:1;justify-content:flex-start}
+.cp-slide>.campaign .cp-cta{margin-top:auto}
+.cp-dots{margin-top:var(--sp-12)}
+.campaign.cp.cp-purple{background:linear-gradient(140deg,#7A4BB5 0%,#5B2E91 46%,#33175A 100%)}
+.campaign.cp.cp-purple .cp-cta{color:#4A2378}
+.campaign.cp.cp-teal{background:linear-gradient(140deg,#00838C 0%,#006470 46%,#00393F 100%)}
+.campaign.cp.cp-teal .cp-cta{color:#00525B}
 .screen.rm .cp-glow,.screen.rm .cp-ring,.screen.rm .cp-ic,.screen.rm .cp-sheen,.screen.rm .cp-cta::after{animation:none}
 .screen.rm .cp-sheen{display:none}
 @media (prefers-reduced-motion:reduce){.cp-glow,.cp-ring,.cp-ic,.cp-sheen,.cp-cta::after{animation:none}.cp-sheen{display:none}}
@@ -1724,7 +1734,7 @@ const osRM=window.matchMedia("(prefers-reduced-motion: reduce)");
 const MODS={
  tiles:{name:"Quick links",meta:"Six tiles · Wayfinding and locations, then four MyChart tasks"},
  featured:{name:"MedBlog",meta:"Carousel · three stories"},
- campaign:{name:"Campaign banner · Flu shots",meta:"Live Oct. 1 – Nov. 30"},
+ campaign:{name:"Campaign banners · Flu shots, heart health, screenings",meta:"Live Oct. 1 – Dec. 31"},
  resources:{name:"Services and resources",meta:"Video visits and patient resources"},
  mychart:{name:"MyChart sign-in card",meta:"Guest only"},
  announcements:{name:"Announcements",meta:"Newest first"},
@@ -2044,11 +2054,19 @@ M.featured=()=>`<div class="mod-head"><h2 class="sec-h" id="h-featured">MedBlog<
     return `<li class="mb-item"><button class="card mb-card press" data-action="article" data-i="${bi}">
       <span class="mb-art ${t}" aria-hidden="true"><i class="r1"></i><i class="r2"></i><span class="mb-ic">${icf(g)}</span><span class="mb-read">${ic("schedule",16)}${b.m.replace(" read","")}</span></span>
       <span class="mb-txt"><span class="mb-cat">${esc(b.cat)}</span><span class="mb-t">${esc(b.t)}</span><span class="mb-d">${b.d}</span></span></button></li>`}).join("")}</ul>`;
-M.campaign=()=>`<div class="campaign cp"><span class="cp-glow" aria-hidden="true"></span><span class="cp-glass" aria-hidden="true"></span><span class="cp-sheen" aria-hidden="true"></span>
-  <span class="cp-badge" aria-hidden="true"><i class="cp-ring"></i><span class="cp-core">${ic("syringe",24,"cp-ic")}</span></span>
-  <span class="eyebrow">Flu season</span><h2 id="h-campaign">Flu shots are here</h2>
-  <p>Walk-in flu shot clinics are open weekdays, 8 a.m. to 5 p.m., through Dec.&nbsp;18.</p>
-  <button class="btn btn-white press cp-cta" data-action="run" data-q="Primary care"><span>Find a flu shot clinic</span>${ic("arrow_forward",20)}</button></div>`;
+/* Campaigns: several at once, as a swipeable row of banners with page dots (sample content) */
+const CAMPAIGNS=[
+ {tone:"blue",ic:"syringe",eb:"Flu season",t:"Flu shots are here",p:"Walk-in flu shot clinics are open weekdays, 8 a.m. to 5 p.m., through Dec.&nbsp;18.",cta:"Find a flu shot clinic",act:`data-action="run" data-q="Primary care"`},
+ {tone:"purple",ic:"monitor_heart",eb:"Heart health",t:"Free blood pressure checks",p:"Stop by a UTSW pharmacy on Saturdays in December, 9&nbsp;a.m. to noon. No appointment needed.",cta:"See locations",act:`data-action="push" data-v="locations"`},
+ {tone:"teal",ic:"health_and_safety",eb:"Screenings",t:"Mammograms, now on Saturdays",p:"Book a screening mammogram at Lakeview or Richardson. Most plans cover one a year.",cta:"Schedule in MyChart",act:`data-action="toast" data-kind="out" data-msg="Opens screening scheduling in MyChart"`}
+];
+M.campaign=()=>`<h2 class="sr-only" id="h-campaign">Campaigns</h2>
+  <ul class="h-scroll cp-track" id="cp-track" aria-label="Campaigns, ${CAMPAIGNS.length} items, swipe for more">${CAMPAIGNS.map((c,i)=>`<li class="cp-slide" aria-label="${i+1} of ${CAMPAIGNS.length}"><div class="campaign cp cp-${c.tone}"><span class="cp-glow" aria-hidden="true"></span><span class="cp-glass" aria-hidden="true"></span><span class="cp-sheen" aria-hidden="true"></span>
+  <span class="cp-badge" aria-hidden="true"><i class="cp-ring"></i><span class="cp-core">${ic(c.ic,24,"cp-ic")}</span></span>
+  <span class="eyebrow">${c.eb}</span><h3>${c.t}</h3>
+  <p>${c.p}</p>
+  <button class="btn btn-white press cp-cta" ${c.act}><span>${c.cta}</span>${ic("arrow_forward",20)}</button></div></li>`).join("")}</ul>
+  <div class="dots cp-dots" aria-hidden="true">${CAMPAIGNS.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`;
 M.resources=()=>`<div class="mod-head"><h2 class="sec-h" id="h-resources">Services and resources</h2></div>
   <div class="h-scroll svc-row">${RESOURCES.map(([g,c,t,d,msg],i)=>`<button class="card svc press" data-action="toast" data-kind="go" data-msg="${msg}">
     <span class="svc-art a${i%3}" aria-hidden="true"><i class="s1"></i><i class="s2"></i>${ic(g,24,"svc-ic")}</span>
@@ -3774,6 +3792,7 @@ function onScroll(){
 view.addEventListener("scroll",onScroll,{passive:true});
 function carouselScale(){}
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="car-scroll")requestAnimationFrame(()=>carouselScale(e.target))},true);
+document.addEventListener("scroll",e=>{if(!e.target||e.target.id!=="cp-track")return;const tr=e.target;requestAnimationFrame(()=>{const k=slideIndex(tr);$$(".cp-dots i",tr.parentElement).forEach((d,i)=>d.classList.toggle("on",i===k))})},true);
 
 /* Results count runs up to its value */
 function tick(root){
