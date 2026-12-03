@@ -121,6 +121,7 @@ export const ConfigService = {
   }),
   discardDraft: (id: string) => mockCall('configuration', () => {
     const r = rec(id); guard(r, 'saveDraft');
+    if (!r.demo && !r.production) throw new ServiceError('This has never been published, so there’s no version to go back to. Delete it instead.');
     const before = r.draft && r.draft.data;
     r.draft = null; r.review = null;
     const d = latestData(r); if (d) r.name = recName(d) || r.name;

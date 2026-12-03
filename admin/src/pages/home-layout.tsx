@@ -59,7 +59,7 @@ export function HomeLayoutPage(_: PageProps) {
   return (
     <div className="page hl">
       <PageHead crumbs={[['Home Screen', null]]} title="Home screen layout" lede="Choose which modules patients see on the home screen, and in what order." />
-      <FeatureBar types={['homeLayout']} direct={false} />
+      <FeatureBar types={['homeLayout']} direct={false} discard={false} />
       <div className="tabs" role="tablist" aria-label="Audience" ref={tabs}>{AUDIENCES.map(([k, l], i) => (
         <button key={k} type="button" role="tab" id={`aud-${k}`} aria-controls="aud-panel" aria-selected={k === aud} tabIndex={k === aud ? 0 : -1} data-aud={k}
           onClick={() => pick(k)} onKeyDown={e => key(e, i)}>{l}</button>))}</div>

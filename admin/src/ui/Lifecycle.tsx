@@ -71,7 +71,8 @@ export function LifecyclePanel(o: LifecycleProps) {
     if (!ok) reason[key] = why;
   };
   if (!isNew && d) acts.push(<Btn key="discard" label="Discard changes" variant="text" size="sm" data-lc="discard" onClick={() => act('discard', true)} />);
-  else if (hasDraft && may('saveDraft')) acts.push(<Btn key="discardDraft" label="Discard draft" variant="text" size="sm" data-lc="discardDraft" busy={busy === 'discardDraft'} busyLabel="Discarding draft" onClick={() => act('discardDraft', true)} />);
+  /* Discard draft goes back to the version on demo or production; a never-published item has none, so it offers Delete instead */
+  else if (hasDraft && (r!.demo || r!.production) && may('saveDraft')) acts.push(<Btn key="discardDraft" label="Discard draft" variant="text" size="sm" data-lc="discardDraft" busy={busy === 'discardDraft'} busyLabel="Discarding draft" onClick={() => act('discardDraft', true)} />);
   if (r && !r.production && !r.demo && may('saveDraft')) acts.push(<Btn key="delete" label="Delete" icon="delete" variant="text" size="sm" data-lc="delete" busy={busy === 'delete'} busyLabel="Deleting" onClick={() => act('delete', true)} />);
   if (may('saveDraft')) add('save', isNew ? (o.newSaveLabel || 'Save as draft') : 'Save draft', v('save'), d || isNew, 'There are no unsaved changes to save.', 'save');
   if (!isNew && r && may('requestReview') && !may('deployDemo')) add('review', r.review ? 'Review requested' : 'Request review', v('review'), hasDraft && !d && !r.review,
@@ -114,15 +115,15 @@ export function LifecyclePanel(o: LifecycleProps) {
       return;
     }
     if (key === 'discardDraft') {
-      const back = dataAt(r, 'demo') || dataAt(r, 'production'), lost = back && r.draft ? o.describe(back, r.draft.data) : [];
-      const c = await confirmDialog({ title: 'Discard the saved draft?', body: <>
-        <p>You’re discarding the saved draft of 1 {o.noun}: <b>{r.name}</b>{r.draft ? <>, saved {fmtDateTime(r.draft.updatedAt)}</> : null}.{back ? ` The editor goes back to ${r.demo && r.demo !== r.production ? `demo v${r.demo}` : `production v${r.production}`}.` : ''} Demo and production don’t change.</p>
+      const onDemo = !!r.demo && r.demo !== r.production, back = dataAt(r, onDemo ? 'demo' : 'production'), lost = back && r.draft ? o.describe(back, r.draft.data) : [];
+      const c = await confirmDialog({ title: `Discard your changes to “${r.name}”?`, body: <>
+        <p>The unpublished changes to this {o.noun}{r.draft ? <>, saved {fmtDateTime(r.draft.updatedAt)}</> : null}, are thrown away and it goes back to {onDemo ? `demo v${r.demo}` : `production v${r.production}`}. The {o.noun} itself stays, and demo and production don’t change.</p>
         {lost.length ? <><h3 className="sub-h">{lost.length === 1 ? 'This change is lost' : `These ${lost.length} changes are lost`}</h3><ChangeList items={lost} /></> : null}</>, confirmLabel: 'Discard draft', variant: 'danger' });
       if (c.ok) run(() => ConfigService.discardDraft(r.id), 'Draft discarded.', 'discardDraft');
       return;
     }
     if (key === 'delete') {
-      const c = await confirmDialog({ title: `Delete this ${o.noun}?`, body: <p>“{r.name}” has never been published, so it’s deleted for good. The audit log keeps a record.</p>, confirmLabel: `Delete ${o.noun}`, variant: 'danger' });
+      const c = await confirmDialog({ title: `Delete this ${o.noun}?`, body: <p>“{r.name}” has never been on demo or production, so the whole {o.noun} is deleted for good. The audit log keeps a record.</p>, confirmLabel: `Delete ${o.noun}`, variant: 'danger' });
       if (!c.ok) return;
       setBusy('delete');
       try { await ConfigService.remove(r.id); toast(`Deleted “${r.name}”.`, { kind: 'success' }); o.afterDelete && o.afterDelete(); }

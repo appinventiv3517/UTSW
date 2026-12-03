@@ -26,20 +26,20 @@ const T = {
 };
 
 /* The tick list inside the confirm dialog; ticked ids are kept in a Set the caller reads */
-function PickList({ list, kind, picked, unsaved }: { list: ConfigRecord[]; kind: Kind; picked: Set<string>; unsaved?: string }) {
+function PickList({ list, kind, picked, unsaved }: { list: ConfigRecord[]; kind: Kind | 'discard'; picked: Set<string>; unsaved?: string }) {
   const [, bump] = useState(0);
   return (
     <ul className="hub-confirm fb-pick">{list.map(r => (
       <li key={r.id}><label className="checkbox fb-row" htmlFor={`pick-${r.id}`}>
         <input type="checkbox" id={`pick-${r.id}`} data-pick={r.id} checked={picked.has(r.id)} onChange={e => { e.target.checked ? picked.add(r.id) : picked.delete(r.id); bump(n => n + 1); }} />
-        <Icon name={FB_ICONS[r.type] || 'description'} size={20} /><span><b>{r.name}</b> <span className="muted">{kind === 'prod' ? `v${r.demo} on demo` : r.id === unsaved ? 'your changes on this page' : `draft saved ${fmtDateTime(r.draft!.updatedAt)}`}</span></span></label></li>))}
+        <Icon name={FB_ICONS[r.type] || 'description'} size={20} /><span><b>{r.name}</b> <span className="muted">{kind === 'prod' ? `v${r.demo} on demo` : r.id === unsaved ? 'your changes on this page' : kind === 'discard' ? (r.demo || r.production ? `draft saved ${fmtDateTime(r.draft!.updatedAt)} · goes back to ${r.demo && r.demo !== r.production ? `demo v${r.demo}` : `production v${r.production}`}` : 'never published · deleted entirely') : `draft saved ${fmtDateTime(r.draft!.updatedAt)}`}</span></span></label></li>))}
     </ul>
   );
 }
 
-export function FeatureBar({ types, direct = true }: { types: ConfigType[]; direct?: boolean }) {
+export function FeatureBar({ types, direct = true, discard = true }: { types: ConfigType[]; direct?: boolean; discard?: boolean }) {
   useDb();
-  const [busy, setBusy] = useState<Kind | null>(null);
+  const [busy, setBusy] = useState<Kind | 'discard' | null>(null);
   const role = Session.role()!;
   const pending = useSyncExternalStore(Pending.subscribe, () => Pending.now);
   const may = (r: ConfigRecord, a: Action) => canAct(role, CONFIG_TYPES[r.type].area, a);
@@ -87,6 +87,37 @@ export function FeatureBar({ types, direct = true }: { types: ConfigType[]; dire
     Router.refresh();
     setTimeout(() => document.getElementById('hub-pub-h')?.focus(), 60);
   };
+  /* Discard drafts: every draft in this listing at once. A published item goes back to its version on demo or production;
+     a never-published item has nothing to go back to, so it's deleted entirely. */
+  const discardable = st.drafts.filter(r => may(r, 'saveDraft'));
+  const noun = (n: number) => { const l = (CONFIG_TYPES[types[0]].label || 'item').toLowerCase(); return types.length === 1 ? plural(n, l) : plural(n, 'item'); };
+  const discardAll = async () => {
+    if (Unsaved.on || mine) { toast('Save or discard your changes on this page first.', { kind: 'error', ms: 7000 }); return; }
+    const list = read().st.drafts.filter(r => may(r, 'saveDraft'));
+    if (!list.length) return;
+    const fresh = list.filter(r => !r.demo && !r.production).length;
+    const picked = new Set(list.map(r => r.id));
+    const c = await confirmDialog({
+      title: `Discard ${plural(list.length, 'draft')}?`, wide: true,
+      body: <><p>You’re discarding the drafts of {noun(list.length)}. Published ones go back to their version on demo or production; demo and production don’t change. Untick any you want to keep.</p>
+        {fresh > 0 && <div className="warn-box"><Icon name="delete" size={20} /><p>{fresh === list.length ? (fresh === 1 ? 'It has' : 'They have') : `${fresh} of them ${fresh === 1 ? 'has' : 'have'}`} never been on demo or production, so {fresh === 1 ? 'it’s' : 'they’re'} deleted entirely.</p></div>}
+        <PickList list={list} kind="discard" picked={picked} /></>,
+      confirmLabel: `Discard ${plural(list.length, 'draft')}`, variant: 'danger'
+    });
+    if (!c.ok) return;
+    const chosen = list.filter(r => picked.has(r.id));
+    if (!chosen.length) { toast('Nothing was selected, so nothing changed.'); return; }
+    setBusy('discard');
+    let done = 0; const failed: string[] = [];
+    for (const r of chosen) {
+      try { await (r.demo || r.production ? ConfigService.discardDraft(r.id) : ConfigService.remove(r.id)); done++; }
+      catch (err) { failed.push(`${r.name}: ${(err as Error).message}`); }
+    }
+    setBusy(null);
+    toast(`Discarded ${plural(done, 'draft')}.${failed.length ? ` ${failed.length} didn’t: ${failed.join('; ')}` : ''}`, { kind: failed.length ? 'error' : 'success', ms: failed.length ? 9000 : 5000 });
+    Router.refresh();
+    setTimeout(() => document.getElementById('hub-pub-h')?.focus(), 60);
+  };
   const nd = st.drafts.length - lists.demo.length, np = st.demo.length - lists.prod.length;
   return (
     /* Stage counts stay as data for scripts and tests; they aren't shown */
@@ -94,6 +125,7 @@ export function FeatureBar({ types, direct = true }: { types: ConfigType[]; dire
       <div className="hub-bar">
         <h2 id="hub-pub-h" className="hub-bar-h" tabIndex={-1}>Publishing</h2>
         <div className="hub-acts">
+          {discard && discardable.length > 0 && <Btn label={`Discard ${plural(discardable.length, 'draft')}`} icon="delete" variant="text" size="sm" data-hub="discard" busy={busy === 'discard'} busyLabel="Discarding" onClick={discardAll} />}
           <Btn label={lists.demo.length ? `Deploy ${plural(lists.demo.length, 'draft')} to demo` : 'Deploy to demo'} icon="science" variant="secondary" size="sm" data-hub="demo" disabled={!lists.demo.length && !canPending('deployDemo')} busy={busy === 'demo'} busyLabel={T.demo.busy} onClick={() => go('demo')} />
           <Btn label={lists.prod.length ? `Publish ${lists.prod.length} to production` : 'Publish to production'} icon="rocket_launch" variant="primary" size="sm" data-hub="prod" disabled={!lists.prod.length} busy={busy === 'prod'} busyLabel={T.prod.busy} onClick={() => go('prod')} />
           {direct && role !== 'marketing' && <Btn label={lists.direct.length ? `Publish ${plural(lists.direct.length, 'draft')} directly` : 'Publish drafts directly'} icon="bolt" variant="secondary" size="sm" data-hub="direct" disabled={!lists.direct.length && !canPending('publish')} busy={busy === 'direct'} busyLabel={T.direct.busy} onClick={() => go('direct')} />}
