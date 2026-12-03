@@ -9,6 +9,7 @@ import { PageHead } from '../app/Shell';
 import { Session } from '../app/session';
 import { canAct } from '../app/permissions';
 import { useLoad } from '../app/useLoad';
+import { Pending, Unsaved } from '../app/router';
 import { ConfigService, dataAt, latestData } from '../services/services';
 import { HOME_FIXED, HOME_MODULES } from '../mock/seed';
 import { Badge, Btn, Card, Checkbox, EmptyState, ErrorState, Icon, LoadingState, Switch } from '../ui/kit';
@@ -106,15 +107,22 @@ function LayoutEditor({ aud, rec0, dirtyRef }: { aud: 'guest' | 'authenticated';
     focusAfter.current = { id, act: 'drag' };
     return true;
   };
-  const save = async () => {
+  /* quiet: saved on the way to a deploy or publish from the Publishing bar, which reports the outcome itself */
+  const save = async (quiet = false): Promise<boolean> => {
     setBusy(true);
     try {
       const r = await ConfigService.saveDraft(rec.id, clone(working), '');
       setBusy(false); setRec(r); setWorking(clone(latestData(r)) as LayoutData);
-      toast('Draft saved. Deploy or publish it from the Publishing bar.', { kind: 'success' }); announce('Draft saved');
-      requestAnimationFrame(() => document.getElementById('ed-h')?.focus());
-    } catch (err) { setBusy(false); toast((err as Error).message, { kind: 'error', ms: 8000 }); }
+      dirtyRef.current = false; Unsaved.on = false;
+      if (!quiet) { toast('Draft saved. Deploy or publish it from the Publishing bar.', { kind: 'success' }); announce('Draft saved'); requestAnimationFrame(() => document.getElementById('ed-h')?.focus()); }
+      return true;
+    } catch (err) { setBusy(false); toast((err as Error).message, { kind: 'error', ms: 8000 }); return false; }
   };
+  /* While there are unsaved edits, the Publishing bar can save them as a draft and deploy or publish it */
+  const saveRef = useRef(save); saveRef.current = save;
+  const pendingRef = useRef({ type: 'homeLayout', save: () => saveRef.current(true) });
+  useEffect(() => { Pending.set(dirty && !ro ? pendingRef.current : null); }, [dirty, ro]);
+  useEffect(() => () => Pending.set(null), []);
   const discard = async () => {
     const c = await confirmDialog({ title: 'Discard unsaved changes?', body: <><p>The layout goes back to {rec.draft ? 'your saved draft' : `production v${rec.production}`}. These changes are lost:</p><ChangeList items={describeLayout(base, working)} /></>, confirmLabel: 'Discard changes', variant: 'danger', cancelLabel: 'Keep editing' });
     if (!c.ok) return;
@@ -224,7 +232,7 @@ function LayoutEditor({ aud, rec0, dirtyRef }: { aud: 'guest' | 'authenticated';
               actions={ro ? <Badge kind="fixed" text="View only" /> : <>
                 <span id="lc-badges">{dirty && <Badge kind="unsaved" />}</span>
                 {dirty && <Btn label="Discard changes" variant="text" size="sm" data-hl="discard" onClick={discard} />}
-                <Btn label="Save draft" icon="save" variant="primary" size="sm" data-hl="save" disabled={!dirty} busy={busy} busyLabel="Saving draft" onClick={save} /></>}>
+                <Btn label="Save draft" icon="save" variant="primary" size="sm" data-hl="save" disabled={!dirty} busy={busy} busyLabel="Saving draft" onClick={() => save()} /></>}>
               <h3 className="sub-h" id="pin-h">Pinned to the top</h3>
               <ul className="pin-list" aria-labelledby="pin-h">{HOME_FIXED.map(f => (
                 <li key={f.id} className="pin-row" data-pin={f.id}><span className="mod-pos" aria-hidden="true">–</span><span className="mod-ic"><Icon name={f.icon} size={20} /></span>

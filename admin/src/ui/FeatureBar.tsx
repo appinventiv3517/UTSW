@@ -7,12 +7,12 @@
    Each batch opens a list of the items it can move, all ticked; untick any to leave them out.
    Only what the signed-in role may do is offered; the rest is named in a note. */
 /* EXTRA_GLYPHS: edit_note science public rocket_launch bolt view_agenda campaign warning apps library_books groups description info */
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Btn, Icon } from './kit';
 import { confirmDialog, toast } from './overlays';
 import { ConfigService, CONFIG_TYPES, DB } from '../services/services';
 import { Session } from '../app/session';
-import { Router, Unsaved, useDb } from '../app/router';
+import { Pending, Router, Unsaved, useDb } from '../app/router';
 import { canAct, type Action } from '../app/permissions';
 import { fmtDateTime, plural } from '../app/util';
 import type { ConfigRecord, ConfigType } from '../app/types';
@@ -41,23 +41,40 @@ export function FeatureBar({ types }: { types: ConfigType[] }) {
   useDb();
   const [busy, setBusy] = useState<Kind | null>(null);
   const role = Session.role()!;
-  const recs = types.flatMap(t => ConfigService.peekAll(t));
-  const st = { drafts: recs.filter(r => r.draft), demo: recs.filter(r => r.demo && r.demo !== r.production), live: recs.filter(r => r.production) };
+  const pending = useSyncExternalStore(Pending.subscribe, () => Pending.now);
   const may = (r: ConfigRecord, a: Action) => canAct(role, CONFIG_TYPES[r.type].area, a);
-  const lists: Record<Kind, ConfigRecord[]> = { demo: st.drafts.filter(r => may(r, 'deployDemo')), prod: st.demo.filter(r => may(r, 'publish')), direct: st.drafts.filter(r => may(r, 'publish')) };
+  const read = () => {
+    const recs = types.flatMap(t => ConfigService.peekAll(t));
+    const st = { drafts: recs.filter(r => r.draft), demo: recs.filter(r => r.demo && r.demo !== r.production), live: recs.filter(r => r.production) };
+    const lists: Record<Kind, ConfigRecord[]> = { demo: st.drafts.filter(r => may(r, 'deployDemo')), prod: st.demo.filter(r => may(r, 'publish')), direct: st.drafts.filter(r => may(r, 'publish')) };
+    return { st, lists };
+  };
+  const { st, lists } = read();
+  /* Unsaved edits on this page (a module turned off) count too: the button saves them as a draft first */
+  const mine = pending && (types as string[]).includes(pending.type) ? pending : null;
+  const area = mine ? CONFIG_TYPES[mine.type as ConfigType].area : null;
+  const canPending = (a: Action) => !!(mine && area && canAct(role, area, a));
   const go = async (kind: Kind) => {
-    if (Unsaved.on) { toast('Save or discard your changes first. Batches use saved drafts only.', { kind: 'error', ms: 7000 }); return; }
-    const t = T[kind], list = lists[kind];
+    let savedFirst = false;
+    if (kind !== 'prod' && mine && canPending(kind === 'demo' ? 'deployDemo' : 'publish')) {
+      setBusy(kind);
+      const ok = await mine.save();
+      setBusy(null);
+      if (!ok) return;
+      savedFirst = true;
+    } else if (Unsaved.on || mine) { toast('Save or discard your changes first. Batches use saved drafts only.', { kind: 'error', ms: 7000 }); return; }
+    const t = T[kind], list = read().lists[kind];
+    if (!list.length) return;
     const needComment = kind !== 'demo' && !!DB.db.settings.requirePublishComment;
     const picked = new Set(list.map(r => r.id));
     const c = await confirmDialog({
       title: `${t.title}?`, wide: true,
-      body: <>{kind === 'direct' && <div className="warn-box"><Icon name="bolt" size={20} /><p>This skips demo: the drafts aren’t checked on test devices before patients see them.</p></div>}
+      body: <>{savedFirst && <p>Your changes are saved as a draft.</p>}{kind === 'direct' && <div className="warn-box"><Icon name="bolt" size={20} /><p>This skips demo: the drafts aren’t checked on test devices before patients see them.</p></div>}
         <p>{t.lede} Untick any you want to leave out.</p><PickList list={list} kind={kind} picked={picked} /></>,
       confirmLabel: t.confirm, variant: kind === 'direct' ? 'danger' : 'primary',
       comment: { label: 'Comment', required: needComment, hint: needComment ? 'Required by Administrative settings. Added to each item’s history.' : 'Optional. Added to each item’s history.' }
     });
-    if (!c.ok) return;
+    if (!c.ok) { if (savedFirst) toast('Your changes are saved as a draft. Nothing was deployed or published.'); return; }
     const chosen = list.filter(r => picked.has(r.id));
     if (!chosen.length) { toast('Nothing was selected, so nothing changed.'); return; }
     setBusy(kind);
@@ -79,9 +96,9 @@ export function FeatureBar({ types }: { types: ConfigType[] }) {
       <div className="hub-bar">
         <h2 id="hub-pub-h" className="hub-bar-h" tabIndex={-1}>Publishing</h2>
         <div className="hub-acts">
-          <Btn label={lists.demo.length ? `Deploy ${plural(lists.demo.length, 'draft')} to demo` : 'Deploy to demo'} icon="science" variant="secondary" size="sm" data-hub="demo" disabled={!lists.demo.length} busy={busy === 'demo'} busyLabel={T.demo.busy} onClick={() => go('demo')} />
+          <Btn label={lists.demo.length ? `Deploy ${plural(lists.demo.length, 'draft')} to demo` : 'Deploy to demo'} icon="science" variant="secondary" size="sm" data-hub="demo" disabled={!lists.demo.length && !canPending('deployDemo')} busy={busy === 'demo'} busyLabel={T.demo.busy} onClick={() => go('demo')} />
           <Btn label={lists.prod.length ? `Publish ${lists.prod.length} to production` : 'Publish to production'} icon="rocket_launch" variant="primary" size="sm" data-hub="prod" disabled={!lists.prod.length} busy={busy === 'prod'} busyLabel={T.prod.busy} onClick={() => go('prod')} />
-          {role !== 'marketing' && <Btn label={lists.direct.length ? `Publish ${plural(lists.direct.length, 'draft')} directly` : 'Publish drafts directly'} icon="bolt" variant="secondary" size="sm" data-hub="direct" disabled={!lists.direct.length} busy={busy === 'direct'} busyLabel={T.direct.busy} onClick={() => go('direct')} />}
+          {role !== 'marketing' && <Btn label={lists.direct.length ? `Publish ${plural(lists.direct.length, 'draft')} directly` : 'Publish drafts directly'} icon="bolt" variant="secondary" size="sm" data-hub="direct" disabled={!lists.direct.length && !canPending('publish')} busy={busy === 'direct'} busyLabel={T.direct.busy} onClick={() => go('direct')} />}
         </div>
       </div>
       {(nd > 0 || np > 0) && <p className="role-note"><Icon name="info" size={20} /><span>{[
