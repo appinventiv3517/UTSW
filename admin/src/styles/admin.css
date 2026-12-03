@@ -991,7 +991,10 @@ label.btn:has(+ input:focus-visible){box-shadow:var(--focus)}
 .mod-row > .drag-h,.mod-row > .mod-pos,.mod-row > .mod-ic{align-self:start}
 .mod-row > .mod-pos{line-height:44px}
 .mod-row > .drag-h{margin-top:-2px}
-.mod-row > .mod-ctl,.mod-row > .badge{align-self:start; margin-top:6px}
+/* Switch (44 px), drag handle (44 px) and the inline Hidden tag (24 px) all center on the 40 px module icon */
+.mod-row > .mod-ctl{align-self:start; margin-top:-2px}
+.mod-row > .badge{align-self:start; margin-top:var(--s1)}
+@container edit (min-width: 560px){ .mod-row > .badge{margin-top:8px} }
 .mod-txt{gap:2px}
 .mod-now{display:flex; align-items:baseline; gap:var(--s2); min-width:0; max-width:100%; margin-top:var(--s2); padding:6px var(--s3); border-radius:var(--r-sm); background:var(--bg); font-size:var(--t12); color:var(--ink-2); justify-self:start}
 .mod-now b{flex:none; color:var(--blue); font-weight:700}
