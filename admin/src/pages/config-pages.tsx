@@ -144,7 +144,7 @@ const colorPages = defineSingleton({
   route: 'content-colors', id: 'global-colors', area: 'colors', section: 'Content and navigation', title: 'Global colors', noun: 'color set',
   lede: 'The approved global app colors. Every change is checked against WCAG 2.2 AA before it can be saved. Component-level styles stay in the app’s design system.',
   formTitle: 'Colors',
-  sections: [{ note: 'Which tokens are editable, and the effect on dark mode, are pending confirmation (§10.9). In dark mode the app keeps its own page colors; the primary color still drives the brand surfaces.', fields: [
+  sections: [{ note: 'In dark mode the app keeps its own page colors; the primary color still drives the brand surfaces.', fields: [
     { key: 'primary', label: 'Primary global app color', type: 'color', required: true, hint: 'App bar, hero, buttons and links. UT Southwestern Blue is #004278.' },
     { key: 'secondary', label: 'Secondary global app color', type: 'color', required: true, hint: 'Campaign gradient and supporting surfaces.' },
     { key: 'tertiary', label: 'Tertiary global app color', type: 'color', required: true, hint: 'Accents and icons on Blue.' },
@@ -206,7 +206,7 @@ function DrawerEditor({ working, set, ro }: EditorProps) {
 }
 const drawerPages = defineSingleton({
   route: 'content-drawer', id: 'drawer', area: 'drawer', section: 'Content and navigation', title: 'Menu', noun: 'menu',
-  lede: 'The menu that opens from the round button on the home bar (its dot means unread Inbox items). Items are grouped in sections, and “Follow us” shows as round brand icons (Facebook, Instagram, LinkedIn, X) with a label under each. Which items are fixed and whether sections can be reordered is pending confirmation (§10.11).',
+  lede: 'The menu that opens from the round button on the home bar (its dot means unread Inbox items). Items are grouped in sections, and “Follow us” shows as round brand icons (Facebook, Instagram, LinkedIn, X) with a label under each.',
   formTitle: 'Menu items',
   describe: (a, b) => {
     const out: string[] = [];
@@ -228,7 +228,7 @@ const entryPages = defineSingleton({
   formTitle: 'First launch',
   sections: [
     { title: 'Onboarding', fields: [{ key: 'onboardingVisible', label: 'Show the four onboarding slides on first launch', type: 'switch', hint: 'People can swipe, tap Next, or Skip.' }] },
-    { title: 'End User License Agreement', note: 'EULA source, versioning and re-acceptance are pending (§10.10). The prototype app has no EULA today.', fields: [
+    { title: 'End User License Agreement', fields: [
       { key: 'eulaVisible', label: 'Show the EULA before first use', type: 'switch' },
       { key: 'eulaVersion', label: 'EULA version', required: true, max: 20, show: d => d.eulaVisible, wide: false },
       { key: 'eulaText', label: 'EULA summary text', type: 'textarea', rows: 5, required: true, max: 800, show: d => d.eulaVisible },
@@ -295,7 +295,7 @@ const topPages = rowsSingleton({
 });
 const mappingPages = rowsSingleton({
   route: 'search-query-mappings', id: 'search-mappings', title: 'Query mappings', noun: 'mapping', caption: 'Query mappings',
-  lede: 'Send a patient phrase straight to a specialty, condition, scope, content or resource. Mapping semantics depend on the search engine, pending confirmation (§10.12).',
+  lede: 'Send a patient phrase straight to a specialty, condition, scope, content or resource.',
   columns: [
     { key: 'phrase', label: 'Patient phrase', sortable: true, render: r => `“${r.phrase}”` },
     { key: 'targetType', label: 'Goes to', sortable: true, render: r => r.targetType },
@@ -347,7 +347,7 @@ const specialtyPages = rowsSingleton({
 /* ---- Ranking: only approved parameters ---- */
 const rankingPages = defineSingleton({
   route: 'search-ranking', id: 'search-ranking', area: 'search', section: 'Search configuration', title: 'Ranking', noun: 'ranking setting',
-  lede: 'How clinician results are ordered under Best match. Only the parameters UTSW approved are shown; which of them the search platform really exposes is pending (§10.12).',
+  lede: 'How clinician results are ordered under Best match.',
   formTitle: 'Best match weights',
   sections: [{ note: 'Weights are relative and must add up to 100.', fields: [
     { key: 'relevance', label: 'Relevance to the search (specialty and condition fit)', type: 'number', min: 0, maxNum: 100, wide: false },
@@ -355,7 +355,7 @@ const rankingPages = defineSingleton({
     { key: 'availability', label: 'Availability (accepting new patients, online scheduling)', type: 'number', min: 0, maxNum: 100, wide: false },
     { key: 'language', label: 'Language and accessibility match', type: 'number', min: 0, maxNum: 100, wide: false },
     { key: 'defaultSort', label: 'Default sort', type: 'select', options: ['Best match', 'Distance', 'Name A–Z', 'Featured'], hint: 'Patients can change the sort: Best match, Distance, Name A–Z, or Featured.' },
-    { key: 'featuredLabelled', label: 'Always label featured clinicians', type: 'switch', readonly: true, hint: 'Required by the guest design: featured clinicians are always marked and only move up under the Featured sort.' }] }],
+    { key: 'featuredLabelled', label: 'Always label featured clinicians', type: 'switch', readonly: true, hint: 'Featured clinicians are always marked and only move up under the Featured sort.' }] }],
   validate: d => { const sum = ['relevance', 'distance', 'availability', 'language'].reduce((s, k) => s + (+d[k] || 0), 0); return sum !== 100 ? { relevance: `The weights add up to ${sum}. Make them add up to 100.` } : {}; },
   side: d => {
     const rows: [string, number][] = [['Relevance', d.relevance], ['Distance', d.distance], ['Availability', d.availability], ['Language and accessibility', d.language]];

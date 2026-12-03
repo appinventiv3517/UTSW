@@ -66,7 +66,7 @@ function Sidebar({ route, rail, onNavigate }: { route: RouteDef | null; rail: bo
           </li>
         );
       })}</ul>
-      <p className="nav-foot"><Badge kind="pending" text="Role access: proposed" /><span>Navigation follows the proposed permission matrix for {ROLES[role].label}.</span></p>
+      
     </nav>
   );
 }
@@ -168,7 +168,7 @@ export function DeniedView({ route }: { route: RouteDef | null }) {
   const role = Session.role()!;
   const what = route ? `${route.section.label}${route.section.items.length > 1 ? ` – ${route.item.label}` : ''}` : 'this page';
   return <SysPage icon="lock" title="You don’t have access to this page"
-    text={`Your role, ${ROLES[role].label}, can’t open ${what}. Access follows the proposed permission matrix, which is pending UTSW confirmation. Ask a Super Admin if you need access.`} />;
+    text={`Your role, ${ROLES[role].label}, can’t open ${what}. Ask a Super Admin if you need access.`} />;
 }
 export const NotFoundView = ({ name }: { name: string }) =>
   <SysPage icon="search_off" title="Page not found" text={`There is no page at “#${name}”. Check the link, or use the navigation.`} />;

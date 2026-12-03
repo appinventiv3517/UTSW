@@ -29,7 +29,7 @@ const NOTE_SECTIONS: FormSection[] = [
     { key: 'description', label: 'Notification description', type: 'textarea', required: true, max: 178, hint: 'Push messages are cut off after about 178 characters.' },
     { key: 'image', label: 'Image', type: 'image', hint: 'Shown in rich push and the Inbox. Sample images only.' },
     { key: 'imageAlt', label: 'Image alternative text', required: true, max: 120, show: d => d.image && d.image !== 'none' },
-    { key: 'videoUrl', label: 'Video URL', type: 'text', placeholder: 'https://', hint: 'Optional. Allowed video hosts are pending (§10.14).' },
+    { key: 'videoUrl', label: 'Video URL', type: 'text', placeholder: 'https://', hint: 'Optional.' },
     { key: 'destination', label: 'Opens', type: 'destination', hint: 'Where the app goes when the notification is tapped.' }] },
   { title: 'Delivery', fields: [
     { key: 'sendTo', label: 'Send to', type: 'segment' },
@@ -126,7 +126,7 @@ function NoteBody({ n, isNew }: { n: Notification | null; isNew: boolean }) {
   if (s === 'scheduled' && may('publish')) A('cancel', 'Cancel notification', 'cancel', 'secondary', 'Cancelling');
   if (n && may('draft')) A('dup', 'Duplicate', 'content_copy', 'text', 'Duplicating');
   if (n && ['draft', 'cancelled'].includes(s) && may('draft')) A('del', 'Delete', 'delete', 'text', 'Deleting');
-  const note = s === 'draft' && may('draft') && !may('publish') ? 'An Admin or Super Admin schedules or sends drafts. Who can send is pending confirmation.' : '';
+  const note = s === 'draft' && may('draft') && !may('publish') ? 'An Admin or Super Admin schedules or sends drafts.' : '';
   const when = n && n.status === 'sent' && n.sentAt ? `Sent ${fmtDateTime(n.sentAt)}` : n && n.status === 'scheduled' ? `Sends ${fmtLocal(n.scheduledAt)}` : n && n.status === 'cancelled' ? 'Won’t be sent'
     : dirty || isNew ? 'Save it, then schedule or send it.' : working.timing === 'now' ? 'Sends when you choose Send now.' : working.scheduledAt ? `Set for ${fmtLocal(working.scheduledAt)}` : 'Choose a send time.';
   const secs = NOTE_SECTIONS.map(x => ({ ...x, fields: x.fields.map(f => editable ? f : { ...f, readonly: true }) }));

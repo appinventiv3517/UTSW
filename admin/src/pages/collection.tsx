@@ -198,7 +198,7 @@ export const scheduleFields: FieldDef[] = [
     hint: 'Instant starts it as soon as it’s published.', onSet: d => { if (d.startMode === 'now') d.start = nowLocal().slice(0, 16); } },
   { key: 'start', label: 'Start', type: 'datetime', required: true, show: d => d.startMode !== 'now' },
   { key: 'end', label: 'End', type: 'datetime', required: true },
-  { key: 'timeZone', label: 'Time zone', type: 'select', options: TZ_OPTIONS, hint: 'Pending confirmation: Central is the assumed default.' }
+  { key: 'timeZone', label: 'Time zone', type: 'select', options: TZ_OPTIONS, hint: 'Defaults to Central.' }
 ];
 export const windowCheck = (d: Data): Errors => d.start && d.end && d.end <= d.start ? { end: 'The end must be after the start.' } : {};
 const WINDOW_BADGE = { active: ['live', 'Active now'], upcoming: ['planned', 'Upcoming'], ended: ['hidden', 'Ended'], off: ['hidden', 'Turned off'] } as const;
@@ -218,9 +218,9 @@ const opts = (xs: string[]): [string, string][] => xs.map(x => [x, x]);
 const CAMPAIGN_TYPES = ['Seasonal', 'Service', 'Awareness', 'Announcement', 'Event'];
 export const campaignPages = defineCollection({
   route: 'home-campaigns', type: 'campaign', area: 'campaigns', section: 'Home Screen', title: 'Campaigns', noun: 'campaign', newLabel: 'New campaign', icon: 'campaign',
-  lede: 'Promotional cards in the Campaign banner module. The live campaign shows in the slot the Layout sets; ended campaigns hide themselves. The SOW proposes three to five campaigns for the MVP, pending confirmation.',
+  lede: 'Promotional cards in the Campaign banner module. The live campaign shows in the slot the Layout sets; ended campaigns hide themselves.',
   summary: list => { const n = list.length, live = list.filter(r => windowStatus(latestData(r)) === 'active').length;
-    return <>{n > 5 && <NoteLine>{n} campaigns – more than the five the SOW proposes.</NoteLine>}{live > 1 && <NoteLine>{live} campaigns are live at once. The home screen shows one at a time: the first one live for the patient’s audience.</NoteLine>}</>; },
+    return <>{live > 1 && <NoteLine>{live} campaigns are live at once. The home screen shows one at a time: the first one live for the patient’s audience.</NoteLine>}</>; },
   defaults: () => ({ title: '', type: 'Seasonal', tag: '', icon: 'vaccines', description: '', ctaLabel: '', destination: { type: 'screen', value: 'Find Care' }, audience: 'seg-all', start: nowLocal().slice(0, 11) + '08:00', end: '', timeZone: TZ, enabled: true }),
   sections: [
     { title: 'Content', fields: [
@@ -266,7 +266,7 @@ export const alertPages = defineCollection({
       { key: 'where', label: 'Where it applies', max: 80, hint: 'For example “All outpatient clinics”.' },
       { key: 'phone', label: 'Phone number for questions', max: 20, wide: false }] },
     { title: 'Audience and timing', fields: [
-      { key: 'duration', label: 'Display duration', type: 'select', wide: false, options: [['window', 'For the whole active window'], ['1h', '1 hour after a patient first sees it'], ['4h', '4 hours after first seen'], ['24h', '24 hours after first seen']], hint: 'Meaning pending confirmation (§10.6).' },
+      { key: 'duration', label: 'Display duration', type: 'select', wide: false, options: [['window', 'For the whole active window'], ['1h', '1 hour after a patient first sees it'], ['4h', '4 hours after first seen'], ['24h', '24 hours after first seen']] },
       ...scheduleFields,
       { key: 'dismissible', label: 'Patients can dismiss it', type: 'switch', show: d => d.level === 'advisory', hint: 'Emergency alerts stay until they end.' }] }
   ],
@@ -285,7 +285,7 @@ export const alertPages = defineCollection({
 const QL_MAX = 6;
 export const quickLinkPages = defineCollection({
   route: 'home-quick-links', type: 'quickLink', area: 'quickLinks', section: 'Home Screen', title: 'Quick links', noun: 'quick link', newLabel: 'New quick link', icon: 'apps',
-  lede: 'The six tiles in the Quick links module, two a row with the icon left of a two-line label: Wayfinding and Find a location open in the app; the four MyChart tasks open MyChart sign-in first. The Admin never edits MyChart content.',
+  lede: 'The six tiles in the Quick links module. Wayfinding and Find a location open in the app; the four MyChart tasks open MyChart sign-in first.',
   summary: list => { const on = list.filter(r => latestData(r).enabled !== false).length; return on > QL_MAX ? <NoteLine>{on} quick links are on. The home screen shows the first {QL_MAX} by position.</NoteLine> : null; },
   nameIcon: d => d.icon, defaultSort: { key: 'order', dir: 'asc' },
   defaults: () => ({ title: '', icon: 'chat', iconAlt: '', destination: { type: 'mychart', value: 'Messages' }, requiresSignIn: true, order: Math.min(ConfigService.peekAll('quickLink').length + 1, QL_MAX), enabled: true }),
@@ -309,7 +309,7 @@ export const quickLinkPages = defineCollection({
 const RESOURCE_CATEGORIES = ['Wayfinding', 'Video visits', 'Resources', 'Billing', 'Care options'];
 export const resourcePages = defineCollection({
   route: 'home-featured-cards', type: 'featuredCard', area: 'featuredCards', section: 'Home Screen', title: 'Services and resources', noun: 'resource card', newLabel: 'New resource card', icon: 'library_books',
-  lede: 'Swipeable cards in the Services and resources module: a Blue art panel with the card’s icon, a category label, a title, and one line of help.',
+  lede: 'Swipeable cards in the Services and resources module.',
   nameIcon: d => d.icon, nameSub: d => d.subtitle, defaultSort: { key: 'order', dir: 'asc' },
   defaults: () => ({ category: 'Resources', title: '', subtitle: '', icon: 'article', iconAlt: '', destination: { type: 'screen', value: 'Find Care' }, order: ConfigService.peekAll('featuredCard').length + 1, enabled: true }),
   sections: [{ title: 'Card', fields: [
@@ -353,7 +353,7 @@ export const segmentPages = defineCollection({
     { key: 'name', label: 'Segment name', required: true, max: 40 },
     { key: 'description', label: 'Description', type: 'textarea', max: 160 },
     { key: 'match', label: 'Include people who match', type: 'radio', options: [['all', 'All rules'], ['any', 'Any rule']] },
-    { key: 'rules', label: 'Eligibility rules', type: 'rules', hint: 'Attributes and values are pending UTSW approval (§10.13).' }] }],
+    { key: 'rules', label: 'Eligibility rules', type: 'rules' }] }],
   validate: d => { const c = segmentConflicts(d); return c.length ? { rules: c[0] } : {}; },
   describe: (a, b) => !a ? ['New segment'] : [
     ...(a.name !== b.name ? [`Name: “${a.name}” → “${b.name}”`] : []), ...(a.description !== b.description ? ['Description is edited'] : []),

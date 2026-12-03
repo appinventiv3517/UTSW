@@ -82,7 +82,7 @@ function Body({ w, setW }: { w: Wayfinding; setW: (w: Wayfinding) => void }) {
         </div> : <p className="role-note"><Icon name="info" size={20} /><span>Your role can view wayfinding. Admins and Super Admins upload and publish.</span></p>}
       </div></section>
       {canPub && <Upload onSaved={next => done(next, 'Saved as a validated version. Publish it to demo when you’re ready.', 'wf-cur-h')} />}
-      <section className="card" aria-labelledby="wf-v-h"><div className="card-head"><h2 id="wf-v-h" tabIndex={-1}>Published versions</h2><div className="card-actions"><Badge kind="pending" text="Rollback supported – assumed, pending confirmation" /></div></div><div className="card-body" id="wf-versions">
+      <section className="card" aria-labelledby="wf-v-h"><div className="card-head"><h2 id="wf-v-h" tabIndex={-1}>Published versions</h2><div className="card-actions"><Badge kind="live" text="Rollback supported" /></div></div><div className="card-body" id="wf-versions">
         <DataTable<WayVersion> id="wfv" caption="Wayfinding versions" noun="version" rows={w.versions} defaultSort={{ key: 'version', dir: 'desc' }} searchText={v => `${v.fileName} ${v.comment}`} rowKey={v => String(v.version)}
           empty={{ icon: 'history', title: 'No versions yet' }}
           columns={[

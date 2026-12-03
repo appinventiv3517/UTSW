@@ -127,7 +127,7 @@ export function Field({ f, data, err, prefix, onChange }: { f: FieldDef; data: D
         <fieldset className={cx('field', err && 'has-error')} data-field={f.key}><legend>{f.label}<Req f={f} /></legend>
           <div className="dest-row"><Select id={id} ariaLabel={`${f.label}: type`} disabled={f.readonly} data={{ key: f.key, part: 'type' }}
             options={DEST_TYPES.filter(([k]) => !f.noNone || k !== 'none').map(([k, l]) => [k, l] as Opt)} value={d.type} onChange={setType} />{valueCtl}</div>
-          {hint}{d.type === 'mychart' && <p className="hint"><Icon name="lock" size={16} /> Opens MyChart sign-in, then the MyChart screen. The Admin never edits MyChart content.</p>}<ErrP id={id} err={err} />
+          {hint}{d.type === 'mychart' && <p className="hint"><Icon name="lock" size={16} /> Opens MyChart sign-in, then the MyChart screen.</p>}<ErrP id={id} err={err} />
         </fieldset>
       );
     }

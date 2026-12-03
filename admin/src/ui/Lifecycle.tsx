@@ -166,7 +166,7 @@ export function LifecyclePanel(o: LifecycleProps) {
       <div className="lc-row"><h2 id="lc-h" className="lc-row-h" tabIndex={-1}>{draftOnly ? 'Draft' : (o.title || 'Publishing')}</h2>
         <p className="lc-status">{draftOnly ? status : chips}</p>{acts.length > 0 && <div className="lc-actions">{acts}</div>}</div>
       {Object.entries(reason).map(([k, t]) => <span key={k} className="vh" id={`why-${k}`}>{t}</span>)}
-      {note && <p className="role-note"><Icon name="info" size={20} /><span>{note} Permissions are proposed, pending confirmation.</span></p>}
+      {note && <p className="role-note"><Icon name="info" size={20} /><span>{note}</span></p>}
     </>
   );
 }

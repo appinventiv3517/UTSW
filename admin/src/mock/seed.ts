@@ -172,12 +172,12 @@ export function seedDb(): Db {
   const head = ['alerts', 'hero'];
   const g = rec('home-layout-guest', 'homeLayout', 'Guest home layout', { head, modules: mods(['tiles', 'mychart', 'featured', 'services', 'news', 'campaign'], ['campaign']) }, { by: 'u1', at: '2026-09-08T14:05:00Z', comment: 'Initial guest home from the approved design' });
   g.versions[2] = ver(2, { head, modules: mods(['tiles', 'campaign', 'mychart', 'featured', 'services', 'news']) }, 'u2', '2026-09-29T15:30:00Z', 'Turn on the flu campaign and move it up for launch week');
-  g.versions[3] = ver(3, { head, modules: mods(['tiles', 'mychart', 'featured', 'campaign', 'services', 'news']) }, 'u2', '2026-10-14T13:45:00Z', 'Guest Flow 2 order: campaign after MedBlog, then Services and resources');
+  g.versions[3] = ver(3, { head, modules: mods(['tiles', 'mychart', 'featured', 'campaign', 'services', 'news']) }, 'u2', '2026-10-14T13:45:00Z', 'Campaign after MedBlog, then Services and resources');
   g.production = 3; g.demo = 3; g.nextVersion = 4;
   g.events.push(
     evt('Draft saved', 'draft', null, 'u3', '2026-09-26T19:12:00Z', 'Flu campaign launch'), evt('Review requested', 'draft', null, 'u3', '2026-09-26T19:14:00Z', 'Please review for the Sept. 29 launch'),
     evt('Deployed to demo', 'demo', 2, 'u2', '2026-09-29T15:30:00Z', 'Turn on the flu campaign and move it up for launch week'), evt('Published to production', 'production', 2, 'u2', '2026-09-29T17:00:00Z', 'Flu campaign launch'),
-    evt('Deployed to demo', 'demo', 3, 'u2', '2026-10-14T13:45:00Z', 'Guest Flow 2 order: campaign after MedBlog, then Services and resources'), evt('Published to production', 'production', 3, 'u1', '2026-10-14T15:20:00Z', 'Checked on demo devices'));
+    evt('Deployed to demo', 'demo', 3, 'u2', '2026-10-14T13:45:00Z', 'Campaign after MedBlog, then Services and resources'), evt('Published to production', 'production', 3, 'u1', '2026-10-14T15:20:00Z', 'Checked on demo devices'));
   records.push(g);
   records.push(rec('home-layout-authenticated', 'homeLayout', 'Authenticated home layout', { head, modules: mods(['visits', 'tiles', 'near', 'featured', 'campaign', 'services', 'news']) }, { by: 'u1', at: '2026-10-20T15:00:00Z', comment: 'From the personalised homepage prototype – pending the signed-in design' }));
 

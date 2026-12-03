@@ -150,7 +150,7 @@ export function PreviewCard({ id, title, sources, payload, extras, className = '
           <p className="pv-what">{cur[2]}</p></div>
           {extras && <div className="pv-extras">{extras}</div>}</div>
         <div className="pv-host"><PhoneFrame title={p ? `${title}: ${p.label}` : title} payload={p ? { audience: 'guest', ...p } : null} /></div>
-        <p className="pv-note"><Icon name="info" size={16} /><span>Sample content drawn with the Guest Flow 2 designs. Not the live app.</span></p></div></section>
+        </div></section>
     </aside>
   );
 }

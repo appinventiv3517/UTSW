@@ -55,7 +55,7 @@ function AuditPage(_: PageProps) {
     </ModalFrame>) });
   return (
     <div className="page">
-      <PageHead crumbs={[['Audit and versioning', null]]} title="Audit logs" lede="Every administrative action in MyCare Admin: who did it, when, and what changed. Retention is pending confirmation (§10.16)." />
+      <PageHead crumbs={[['Audit and versioning', null]]} title="Audit logs" lede="Every administrative action in MyCare Admin: who did it, when, and what changed." />
       <div id="au"><Loading load={load} retry={retry} text="Loading the audit log">{() => {
         const rows = load.status === 'ok' ? load.data : [];
         const types = [...new Set(rows.map(r => r.targetType))].filter((t): t is string => !!t);
@@ -105,7 +105,7 @@ function HistoryPage(_: PageProps) {
   };
   return (
     <div className="page">
-      <PageHead crumbs={[['Audit and versioning', null]]} title="Configuration history" lede="Every configuration with its versions. Rollback is offered only for types that support it – all flags are assumptions pending confirmation (§10.17)." />
+      <PageHead crumbs={[['Audit and versioning', null]]} title="Configuration history" lede="Every configuration with its versions. Rollback is offered only for types that support it." />
       <div id="ch"><Loading load={load} retry={retry} text="Loading configurations">{() => {
         const recs = load.status === 'ok' ? load.data : [];
         return <section className="card"><div className="card-body" id="ch-t">
@@ -118,7 +118,7 @@ function HistoryPage(_: PageProps) {
               { key: 'type', label: 'Type', sortable: true, sortValue: r => TYPE_LABEL(r.type), render: r => TYPE_LABEL(r.type) },
               { key: 'versions', label: 'Versions', sortable: true, sortValue: r => Object.keys(r.versions).length, render: r => String(Object.keys(r.versions).length), cls: 'num' },
               { key: 'status', label: 'Publishing', render: r => <EnvBadges r={r} /> },
-              { key: 'rb', label: 'Rollback', render: r => CONFIG_TYPES[r.type].supportsRollback ? <Badge kind="pending" text="Supported" /> : <Muted>Not supported</Muted> },
+              { key: 'rb', label: 'Rollback', render: r => CONFIG_TYPES[r.type].supportsRollback ? <Badge kind="live" text="Supported" /> : <Muted>Not supported</Muted> },
               { key: 'updated', label: 'Last change', sortable: true, sortValue: lastChange, render: r => <span className="nowrap">{fmtDateTime(lastChange(r))}</span> },
               { key: 'v', label: 'Versions', hideLabel: true, render: r => Object.keys(r.versions).length ? <Btn label={`Versions of ${r.name}`} icon="history" variant="text" iconOnly data-ver={r.id} onClick={() => versions(r)} /> : null }]} />
         </div></section>;
@@ -180,7 +180,7 @@ function MonitoringPage(_: PageProps) {
 
 /* ---- Administrative settings ---- */
 const SETTINGS_FIELDS: FieldDef[] = [
-  { key: 'sessionTimeout', label: 'Sign out after inactivity', type: 'select', options: [['15', '15 minutes'], ['30', '30 minutes'], ['60', '60 minutes']], hint: 'Pending the approved UTSW timeout.' },
+  { key: 'sessionTimeout', label: 'Sign out after inactivity', type: 'select', options: [['15', '15 minutes'], ['30', '30 minutes'], ['60', '60 minutes']] },
   { key: 'timeZone', label: 'Default time zone for schedules', type: 'select', options: TZ_OPTIONS },
   { key: 'requirePublishComment', label: 'Require a comment to publish to production', type: 'switch' },
   { key: 'previewDefault', label: 'Default preview appearance', type: 'radio', options: [['light', 'Light'], ['dark', 'Dark']] }
@@ -212,8 +212,8 @@ function SettingsBody({ s }: { s: Data }) {
           <Form sections={[{ fields: SETTINGS_FIELDS.map(x => ro ? { ...x, readonly: true } : x) }]} data={d} prefix="f" onChange={setD} />
           {!ro && <div className="form-actions"><Btn label="Save settings" icon="save" variant="primary" type="submit" id="as-save" busy={busy} busyLabel="Saving" /></div>}
         </form></section>
-      <aside className="ed-side"><section className="card"><div className="card-head"><h2>Roles and permissions</h2><div className="card-actions"><Badge kind="pending" text="Proposed" /></div></div><div className="card-body">
-        <div className="tbl-wrap" tabIndex={0} role="region" aria-label="Permission matrix"><table className="tbl matrix"><caption className="vh">Permission matrix, proposed</caption>
+      <aside className="ed-side"><section className="card"><div className="card-head"><h2>Roles and permissions</h2></div><div className="card-body">
+        <div className="tbl-wrap" tabIndex={0} role="region" aria-label="Permission matrix"><table className="tbl matrix"><caption className="vh">Permission matrix</caption>
           <thead><tr><th scope="col">Area</th>{Object.values(ROLES).map(r => <th key={r.label} scope="col">{r.label}</th>)}</tr></thead>
           <tbody>{Object.entries(PERMISSIONS.areas).map(([a, lv]) => <tr key={a}><th scope="row">{AREA_NAMES[a] || a}</th>{(Object.keys(ROLES) as Role[]).map(r => <td key={r}>{LEVEL_LABEL[lv[r]]}</td>)}</tr>)}</tbody></table></div>
         <p className="muted">Pending UTSW confirmation. The matrix lives in one place so the confirmed version replaces it without screen changes.</p></div></section></aside>
@@ -321,7 +321,7 @@ function ZeroResultsPage(_: PageProps) {
   const dismiss = async (z: ZeroResult) => { try { await ZeroResultService.setStatus(z.id, 'dismissed'); toast(`Dismissed “${z.query}”.`); retry(); } catch (err) { toast((err as Error).message, { kind: 'error' }); } };
   return (
     <div className="page">
-      <PageHead crumbs={[['Search configuration', null]]} title="Zero-result queries" badges={<Badge kind="mock" />} lede="Searches that returned nothing in the last 30 days. Add a synonym or mapping so they find something next time. The data source is pending (§10.12)." />
+      <PageHead crumbs={[['Search configuration', null]]} title="Zero-result queries" badges={<Badge kind="mock" />} lede="Searches that returned nothing in the last 30 days. Add a synonym or mapping so they find something next time." />
       <div id="zr"><Loading load={load} retry={retry} text="Loading searches">{() => (
         <section className="card"><div className="card-body" id="zr-t">
           <DataTable<ZeroResult> id="zr" caption="Zero-result queries" noun="query" rows={load.status === 'ok' ? load.data : []} defaultSort={{ key: 'count', dir: 'desc' }} searchText={z => z.query} initialFilters={{ status: 'open' }} rowKey={z => z.id}
