@@ -1,7 +1,7 @@
 /* ---------- Collections: a list page plus an editor (new and :id) for each item type ----------
    Used by Campaigns, Emergency alerts, Quick links, Services and resources and Audience segments. Each item is a
    config record with its own Draft → Demo → Production lifecycle and history. */
-/* EXTRA_GLYPHS: add expand_more error delete info warning science campaign apps library_books groups */
+/* EXTRA_GLYPHS: add expand_more error delete info warning science campaign apps library_books groups feed */
 import { useState, type ReactNode } from 'react';
 import type { PageProps, Page } from '../app/App';
 import { PageHead } from '../app/Shell';
@@ -15,10 +15,10 @@ import { Badge, Btn, Icon, LoadingState, ErrorState } from '../ui/kit';
 import { DataTable, type Column, type TableFilter } from '../ui/DataTable';
 import { Form, validateData, describeData, segmentName, type FieldDef, type FormSection, type Errors, type Rule } from '../ui/forms';
 import { LifecyclePanel, HistoryCard, EnvBadges, envRank, useLeaveGuard } from '../ui/Lifecycle';
-import { PreviewCard, recSources, appContent, layoutFor, colorsFor, type Payload } from '../ui/preview';
+import { PreviewCard, recSources, appContent, layoutFor, colorsFor, ANN_MAX, type Payload } from '../ui/preview';
 import { toast } from '../ui/overlays';
 import { FeatureBar } from '../ui/FeatureBar';
-import { announce, clone, cx, fmtDateTime, fmtLocal, nowLocal, plural, same, TZ, windowStatus } from '../app/util';
+import { announce, clone, cx, fmtDateTime, fmtDay, fmtLocal, nowLocal, plural, same, TZ, windowStatus } from '../app/util';
 import type { ConfigRecord, ConfigType, Data } from '../app/types';
 
 export const fieldsOf = (sections: FormSection[]): FieldDef[] => sections.flatMap(s => s.fields);
@@ -216,19 +216,23 @@ const opts = (xs: string[]): [string, string][] => xs.map(x => [x, x]);
 
 /* ---- Campaigns (Guest Flow 2 campaign card: label, title, description, badge icon, button) ---- */
 const CAMPAIGN_TYPES = ['Seasonal', 'Service', 'Awareness', 'Announcement', 'Event'];
+/* Banner colors from the app design (guest-v2): UTSW Blue, purple and teal gradients */
+export const CAMPAIGN_TONES: [string, string][] = [['blue', 'UTSW Blue'], ['purple', 'Purple'], ['teal', 'Teal']];
+const toneName = (t?: string) => (CAMPAIGN_TONES.find(([k]) => k === (t || 'blue')) || CAMPAIGN_TONES[0])[1];
 export const campaignPages = defineCollection({
   route: 'home-campaigns', type: 'campaign', area: 'campaigns', section: 'Home Screen', title: 'Campaigns', noun: 'campaign', newLabel: 'New campaign', icon: 'campaign',
-  lede: 'Promotional cards in the Campaign banner module. The live campaign shows in the slot the Layout sets; ended campaigns hide themselves.',
-  summary: list => { const n = list.length, live = list.filter(r => windowStatus(latestData(r)) === 'active').length;
-    return <>{live > 1 && <NoteLine>{live} campaigns are live at once. The home screen shows one at a time: the first one live for the patient’s audience.</NoteLine>}</>; },
-  defaults: () => ({ title: '', type: 'Seasonal', tag: '', icon: 'vaccines', description: '', ctaLabel: '', destination: { type: 'screen', value: 'Find Care' }, audience: 'seg-all', start: nowLocal().slice(0, 11) + '08:00', end: '', timeZone: TZ, enabled: true }),
+  lede: 'Promotional banners in the Campaign banners module. Live campaigns show as a swipeable row, one banner a page with page dots, in the order they started. Ended campaigns hide themselves.',
+  summary: list => { const live = list.filter(r => windowStatus(latestData(r)) === 'active').length;
+    return live > 1 ? <NoteLine>{live} campaigns are live. Patients see the ones for their audience as a swipeable row, the earliest start first.</NoteLine> : null; },
+  defaults: () => ({ title: '', tone: 'blue', type: 'Seasonal', tag: '', icon: 'vaccines', description: '', ctaLabel: '', destination: { type: 'screen', value: 'Find Care' }, audience: 'seg-all', start: nowLocal().slice(0, 11) + '08:00', end: '', timeZone: TZ, enabled: true }),
   sections: [
     { title: 'Content', fields: [
       { key: 'tag', label: 'Label above the title', max: 24, hint: 'Short and in capitals on the card, for example “Flu season”.', wide: false },
       { key: 'type', label: 'Campaign type', type: 'select', options: CAMPAIGN_TYPES, wide: false },
       { key: 'title', label: 'Campaign title', required: true, max: 40, hint: 'Fits on two lines next to the badge.' },
       { key: 'description', label: 'Description', type: 'textarea', max: 120, required: true, hint: 'One or two sentences. Say when and where.' },
-      { key: 'icon', label: 'Badge icon', type: 'icon', hint: 'Shown in the round glass badge, from the approved icon list.' }] },
+      { key: 'icon', label: 'Badge icon', type: 'icon', hint: 'Shown in the round glass badge, from the approved icon list.' },
+      { key: 'tone', label: 'Banner color', type: 'tone', options: CAMPAIGN_TONES, default: 'blue', hint: 'Approved colors only, so white text stays readable. Give campaigns that run together different colors.' }] },
     { title: 'Call to action', fields: [
       { key: 'ctaLabel', label: 'Button label', required: true, max: 28 },
       { key: 'destination', label: 'Destination', type: 'destination', required: true, noNone: true }] },
@@ -238,6 +242,7 @@ export const campaignPages = defineCollection({
   searchExtra: d => `${d.type} ${d.tag} ${d.description}`,
   columns: [
     { key: 'type', label: 'Type', render: d => d.type },
+    { key: 'tone', label: 'Color', render: d => <span className="tone-cell"><span className={`tone-sw tone-${d.tone || 'blue'}`} aria-hidden="true"></span>{toneName(d.tone)}</span> },
     { key: 'audience', label: 'Audience', render: d => segmentName(d.audience) },
     { key: 'window', label: 'Schedule', sortable: true, sortValue: d => d.start, render: d => <Sched d={d} /> }
   ],
@@ -327,6 +332,33 @@ export const resourcePages = defineCollection({
   ],
   filters: [{ key: 'category', label: 'Category', options: opts(RESOURCE_CATEGORIES), match: (r, v) => latestData(r).category === v }],
   preview: (d, id, src) => homePreview('guest', 'featuredCard')(d, id, src, 'services')
+});
+
+/* ---- Announcements (Guest Flow 2 Announcements module): short notices, newest first, New tag on recent ones ---- */
+export const announcementPages = defineCollection({
+  route: 'home-announcements', type: 'announcement', area: 'announcements', section: 'Home Screen', title: 'Announcements', noun: 'announcement', newLabel: 'New announcement', icon: 'feed',
+  lede: `Short notices in the Announcements module on the home screen. The ${ANN_MAX} newest live ones show, newest first, with a New tag on recent ones. Ended announcements hide themselves.`,
+  summary: list => { const live = list.filter(r => windowStatus(latestData(r)) === 'active').length;
+    return live > ANN_MAX ? <NoteLine>{live} announcements are live. The home screen shows the {ANN_MAX} newest.</NoteLine> : null; },
+  nameSub: d => d.summary, defaultSort: { key: 'posted', dir: 'desc' },
+  defaults: () => ({ title: '', summary: '', destination: { type: 'none', value: '' }, newDays: '7', audience: 'seg-all', startMode: 'scheduled', start: nowLocal().slice(0, 11) + '08:00', end: '', timeZone: TZ, enabled: true }),
+  sections: [
+    { title: 'Announcement', fields: [
+      { key: 'title', label: 'Title', required: true, max: 60, hint: 'Say what changed, for example “Saturday hours at Lakeview Primary Care”.' },
+      { key: 'summary', label: 'One line of detail', required: true, max: 90, hint: 'Shown under the title. Say when or where.' },
+      { key: 'destination', label: 'Opens', type: 'destination', hint: 'Choose None for a notice with nothing to open.' },
+      { key: 'newDays', label: 'New tag', type: 'select', wide: false, options: [['7', 'For 7 days after it starts'], ['14', 'For 14 days after it starts'], ['0', 'Never']] }] },
+    { title: 'Audience and schedule', note: 'Its start date is the date on the card. It hides itself after the end time; leave the end empty to keep it until a newer one replaces it.',
+      fields: scheduleFields.map(f => f.key === 'end' ? { ...f, required: false, hint: 'Optional.' } : f) }
+  ],
+  validate: d => ({ ...windowCheck(d) }),
+  searchExtra: d => d.summary,
+  columns: [
+    { key: 'posted', label: 'Date on card', sortable: true, sortValue: d => d.start || '', render: d => <span className="nowrap">{d.start ? fmtDay(d.start.slice(0, 10)) : '–'}</span> },
+    { key: 'audience', label: 'Audience', render: d => segmentName(d.audience) },
+    { key: 'window', label: 'Status', render: d => <WindowBadge d={d} /> }
+  ],
+  preview: (d, id, src) => homePreview(d && d.audience === 'seg-signedin' ? 'authenticated' : 'guest', 'announcement')(d, id, src, 'news')
 });
 
 /* ---- Audience segments ---- */

@@ -12,7 +12,7 @@ export const ROLES: Record<Role, { label: string }> = {
 export const LEVELS = ['none', 'view', 'draft', 'demo', 'publish', 'manage'] as const;
 export type Level = typeof LEVELS[number];
 export const LEVEL_LABEL: Record<Level, string> = { none: 'No access', view: 'View', draft: 'Edit drafts, request review', demo: 'Edit and deploy to demo', publish: 'Edit and publish', manage: 'Manage' };
-export type Area = 'dashboard' | 'analytics' | 'homeLayout' | 'quickLinks' | 'featuredCards' | 'drawer' | 'appEntry' | 'campaigns' | 'alerts' | 'colors' | 'search'
+export type Area = 'dashboard' | 'analytics' | 'homeLayout' | 'quickLinks' | 'featuredCards' | 'announcements' | 'drawer' | 'appEntry' | 'campaigns' | 'alerts' | 'colors' | 'search'
   | 'audiences' | 'wayfinding' | 'notifications' | 'users' | 'audit' | 'platform' | 'adminSettings' | 'locations' | 'facility' | 'profile';
 export const PERMISSIONS: { status: string; areas: Record<Exclude<Area, 'profile'>, Record<Role, Level>> } = {
   status: 'Proposed – pending confirmation',
@@ -22,6 +22,7 @@ export const PERMISSIONS: { status: string; areas: Record<Exclude<Area, 'profile
     homeLayout: { superAdmin: 'publish', admin: 'publish', marketing: 'draft' },
     quickLinks: { superAdmin: 'publish', admin: 'publish', marketing: 'draft' },
     featuredCards: { superAdmin: 'publish', admin: 'publish', marketing: 'draft' },
+    announcements: { superAdmin: 'publish', admin: 'publish', marketing: 'draft' },
     drawer: { superAdmin: 'publish', admin: 'publish', marketing: 'draft' },
     appEntry: { superAdmin: 'publish', admin: 'publish', marketing: 'draft' },
     campaigns: { superAdmin: 'publish', admin: 'publish', marketing: 'demo' },

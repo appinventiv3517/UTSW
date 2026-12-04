@@ -102,6 +102,10 @@ html:not(.ms-ready) .ms{color:transparent!important}
 .pv-hl{box-shadow:0 0 0 3px var(--c-cyan)!important; position:relative}
 .pv-hl::before{content:"Editing"; position:absolute; z-index:2; top:var(--sp-8); left:var(--sp-8); padding:2px var(--sp-8); border-radius:var(--r-full); background:var(--c-cyan); color:#00243F; font-size:var(--fs-12); line-height:var(--lh-12); font-weight:700}
 .tile.pv-hl::before{top:-10px; left:auto; right:var(--sp-8)}
+.campaign.pv-hl::before{top:auto; bottom:var(--sp-12); left:auto; right:var(--sp-12)}
+.row.pv-hl{box-shadow:inset 0 0 0 3px var(--c-cyan)!important}
+.row.pv-hl::before{top:auto; bottom:var(--sp-4); left:auto; right:var(--sp-8)}
+.sr-only{position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
 
 /* Home: alerts above the Find Care hero, both on Blue */
 .top{display:flex; flex-direction:column}
@@ -202,6 +206,21 @@ html:not(.ms-ready) .ms{color:transparent!important}
 .cp-core{position:relative; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; color:#FFFFFF; background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(255,255,255,.10)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 6px 18px rgba(0,20,40,.25)}
 .cp-core .ms{font-size:30px}
 .cp-cta{align-self:flex-start; border-radius:var(--r-full); padding-inline:var(--sp-24) var(--sp-16); box-shadow:0 6px 16px rgba(0,20,40,.24)}
+.campaign > .eyebrow + h3,.campaign > h3 + p{margin-top:calc(var(--sp-12) * -1)}
+.campaign h3{font-size:var(--fs-24); line-height:var(--lh-24); font-weight:700; max-width:calc(100% - 76px); text-wrap:balance}
+/* Several campaigns (guest-v2, Dec 3): one banner a page, the next one peeks in; page dots below */
+.cp-track{list-style:none; margin-block:0; padding-block:var(--sp-4); align-items:stretch; scroll-snap-type:x mandatory}
+.cp-slide{flex:0 0 calc(100% - 24px); scroll-snap-align:start; display:flex}
+.cp-slide > .campaign{flex:1; justify-content:flex-start}
+.cp-slide > .campaign .cp-cta{margin-top:auto}
+.cp-dots{display:flex; gap:var(--sp-8); justify-content:center; align-items:center; min-height:16px; margin-top:var(--sp-12)}
+.cp-dots i{width:8px; height:8px; border-radius:var(--r-full); background:var(--c-border-strong); opacity:.5}
+.cp-dots i.on{width:24px; background:var(--c-blue); opacity:1}
+/* Campaign colors (guest-v2): blue is the default above */
+.campaign.cp-purple{background:linear-gradient(140deg,#7A4BB5 0%,#5B2E91 46%,#33175A 100%)}
+.campaign.cp-purple .cp-cta{color:#4A2378}
+.campaign.cp-teal{background:linear-gradient(140deg,#00838C 0%,#006470 46%,#00393F 100%)}
+.campaign.cp-teal .cp-cta{color:#00525B}
 
 /* Floating glass tab bar */
 .tabbar{position:absolute; left:var(--sp-12); right:var(--sp-12); bottom:28px; z-index:3; display:flex; padding:var(--sp-4); border-radius:var(--r-full);

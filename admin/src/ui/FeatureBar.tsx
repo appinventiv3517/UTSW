@@ -17,7 +17,7 @@ import { canAct, type Action } from '../app/permissions';
 import { fmtDateTime, plural } from '../app/util';
 import type { ConfigRecord, ConfigType } from '../app/types';
 
-const FB_ICONS: Partial<Record<ConfigType, string>> = { homeLayout: 'view_agenda', campaign: 'campaign', alert: 'warning', quickLink: 'apps', featuredCard: 'library_books', segment: 'groups' };
+const FB_ICONS: Partial<Record<ConfigType, string>> = { homeLayout: 'view_agenda', campaign: 'campaign', alert: 'warning', quickLink: 'apps', featuredCard: 'library_books', announcement: 'feed', segment: 'groups' };
 type Kind = 'demo' | 'prod' | 'direct';
 const T = {
   demo: { title: 'Deploy drafts to demo', verb: 'Deploy', lede: 'Each saved draft becomes a new version on demo, for checking on test devices. Production doesn’t change.', confirm: 'Deploy to demo', busy: 'Deploying', done: 'to demo' },

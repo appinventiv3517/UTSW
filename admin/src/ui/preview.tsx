@@ -9,7 +9,7 @@ import { PhoneApp } from '../preview/PhoneApp';
 import { ConfigService, dataAt, latestData } from '../services/services';
 import { STATIC_CONTENT } from '../mock/seed';
 import { Badge, Icon, Segmented } from './kit';
-import { fmtDay, fmtLocal, windowStatus } from '../app/util';
+import { fmtDay, fmtLocal, nowLocal, windowStatus } from '../app/util';
 import type { ConfigRecord, Data } from '../app/types';
 
 const previewDoc = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
@@ -44,7 +44,12 @@ export function PhoneFrame({ title, payload }: { title: string; payload: Payload
 /* ---------- What the app shows: assembles preview content from the config records ----------
    env picks the snapshot of every other record (production by default); overrides replace one record's data. */
 export const ENV_PICK = (r: ConfigRecord | null, env: string): Data | null => !r ? null : (env === 'draft' ? latestData(r) : env === 'demo' ? dataAt(r, 'demo') || dataAt(r, 'production') : dataAt(r, 'production'));
-const campaignView = (d: Data) => ({ tag: d.tag, title: d.title, description: d.description, icon: d.icon, ctaLabel: d.ctaLabel });
+const campaignView = (d: Data) => ({ tag: d.tag, title: d.title, description: d.description, icon: d.icon, ctaLabel: d.ctaLabel, tone: d.tone || 'blue' });
+/* Announcements: the newest few that are live, each dated by its start; New for newDays after it starts */
+export const ANN_MAX = 3;
+const daysSince = (start: string) => (Date.parse(nowLocal()) - Date.parse(start)) / 864e5;
+const announcementView = (d: Data) => ({ d: d.start ? fmtDay(d.start.slice(0, 10)) : 'Today', t: d.title || 'New announcement', s: d.summary,
+  isNew: !!d.start && +d.newDays > 0 && daysSince(d.start) >= 0 && daysSince(d.start) < +d.newDays, opens: !!d.destination && d.destination.type !== 'none' });
 /* Alerts (Guest Flow 2): emergency before advisory, then newest first */
 export const alertView = (d: Data) => ({ level: d.level === 'advisory' ? 'advisory' : 'emergency', title: d.title, message: d.message, dismissible: d.level === 'advisory' && d.dismissible,
   posted: d.start ? `Posted ${fmtDay(d.start.slice(0, 10))}` : 'Posted now', window: d.end ? `Ends ${fmtLocal(d.end, false)}` : '', start: d.start || '' });
@@ -59,16 +64,24 @@ export function appContent({ env = 'production', overrides = {}, audience = 'gue
   const of = (type: Parameters<typeof ConfigService.peekAll>[0]): X[] => ConfigService.peekAll(type).map(r => ({ r, d: pick(r) as Data })).filter(x => x.d);
   const forAudience = (d: Data) => !d.audience || d.audience === 'seg-all' || (audience === 'guest' ? d.audience !== 'seg-signedin' : d.audience !== 'seg-guests');
   const ordered = (type: Parameters<typeof ConfigService.peekAll>[0]) => of(type).filter(x => x.d.enabled !== false).sort((a, b) => a.d.order - b.d.order);
+  /* Campaigns: every live one for the audience, earliest start first; the one being edited leads so it is in view */
+  const byStart = (a: X, b: X) => String(a.d.start || '').localeCompare(String(b.d.start || ''));
   const camps = of('campaign').filter(x => x.d.enabled !== false && forAudience(x.d));
-  const editedCamp = camps.find(x => overrides[x.r.id] !== undefined);
-  const camp = editedCamp || camps.find(x => windowStatus(x.d) === 'active') || null;
+  const anns = of('announcement').filter(x => x.d.enabled !== false && forAudience(x.d));
   const alerts = of('alert').filter(x => x.d.enabled !== false && (allAlerts || overrides[x.r.id] !== undefined || windowStatus(x.d) === 'active'));
   const drawer = ConfigService.peek('drawer'), entry = ConfigService.peek('app-entry');
   /* An item that isn't saved yet has no record, so it joins its list here */
   const add = (type: string): X[] => newItem && newItem.type === type ? [{ r: { id: '__new__' }, d: newItem.data }] : [];
-  const camp2 = newItem && newItem.type === 'campaign' ? { d: newItem.data } : camp;
   /* The item open in an editor is outlined in the preview, so it can be found among the others */
   const editing = (x: X) => x.r.id === '__new__' || overrides[x.r.id] !== undefined;
+  const leadEdited = (list: X[], type: string, sort: (a: X, b: X) => number): X[] => {
+    const edited = [...list.filter(x => overrides[x.r.id] !== undefined), ...add(type)];
+    return [...edited, ...list.filter(x => overrides[x.r.id] === undefined && windowStatus(x.d) === 'active').sort(sort)];
+  };
+  const campaigns = leadEdited(camps, 'campaign', byStart);
+  /* Announcements: newest first, the edited one kept among the ones shown */
+  const annAll = leadEdited(anns, 'announcement', (a, b) => byStart(b, a));
+  const annEdited = annAll.filter(editing), annShown = [...annEdited, ...annAll.filter(x => !editing(x)).slice(0, ANN_MAX - annEdited.length)].sort((a, b) => byStart(b, a));
   const withNew = (type: string, list: X[]) => [...list, ...add(type).filter(x => x.d.enabled !== false)].sort((a, b) => a.d.order - b.d.order);
   return {
     ...STATIC_CONTENT,
@@ -77,7 +90,8 @@ export function appContent({ env = 'production', overrides = {}, audience = 'gue
       const pl = g('facility-places'); return { why: g('facility-why'), near: g('facility-nearby'), places: pl ? pl.rows : [], map: g('wayfinding-3d') }; })(),
     quickLinks: withNew('quickLink', ordered('quickLink')).map(x => ({ title: x.d.title || 'New quick link', icon: x.d.icon, highlight: editing(x) })),
     resources: withNew('featuredCard', ordered('featuredCard')).map(x => ({ category: x.d.category, title: x.d.title || 'New card', description: x.d.subtitle, icon: x.d.icon, highlight: editing(x) })),
-    campaign: camp2 ? campaignView(camp2.d) : null,
+    campaigns: campaigns.map(x => ({ ...campaignView(x.d), highlight: editing(x) })),
+    announcements: annShown.map(x => ({ ...announcementView(x.d), highlight: editing(x) })),
     alerts: [...alerts, ...add('alert')].map(x => alertView(x.d)).sort(alertOrder),
     drawer: overrides.drawer || (drawer && pick(drawer)),
     entry: overrides['app-entry'] || (entry && pick(entry))

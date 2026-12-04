@@ -2,11 +2,11 @@
    Markup follows the UTSW MyCare Nov 19 design (guest-v2) with geolocation for guests: home modules (tiles … announcements),
    alert banners, the Find Care hero, the four-tab bar, the menu, onboarding, the contextual location card, and at a facility
    the 3D map first, Why you're here, Care near you, Doctors open today, Facilities, place pages and Wayfinding.
-   EXTRA_GLYPHS: directions my_location layers view_in_ar call schedule warning */
+   EXTRA_GLYPHS: directions my_location layers view_in_ar call schedule warning monitor_heart health_and_safety */
 /*
    It is fed by the configuration the Admin passes in. Every control is inert: the preview shows the configuration,
    it does not run the app. The app UI is light only. */
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LOGO_ICON_B64, LOGO_REVERSED_B64 } from '../app/assets';
 import GEO_MAP from './geo-map.jpg?inline';
 import type { Data } from '../app/types';
@@ -104,6 +104,34 @@ function FacilityTop({ F }: { F: Data }) {
   </>;
 }
 
+/* Campaign banners (guest-v2, Dec 3): one live campaign is a single banner; several are a swipeable row, one banner a page
+   with the next peeking in, and page dots that follow the scroll. Equal heights keep the buttons level. */
+function Banner({ k, h }: { k: Data; h: 'h2' | 'h3' }) {
+  const H = h;
+  return (
+    <div className={`campaign cp-${k.tone || 'blue'}${k.highlight ? ' pv-hl' : ''}`}><span className="cp-glow" aria-hidden="true"></span><span className="cp-glass" aria-hidden="true"></span>
+      <span className="cp-badge" aria-hidden="true"><i className="cp-ring"></i><span className="cp-core"><Ico k={k.icon || 'vaccines'} /></span></span>
+      {k.tag && <span className="eyebrow">{k.tag}</span>}<H id={h === 'h2' ? 'h-campaign' : undefined}>{k.title || 'Campaign title'}</H>
+      {k.description && <p>{k.description}</p>}
+      {k.ctaLabel && <B className="btn btn-white cp-cta"><span>{k.ctaLabel}</span><Ico k="go" size={20} /></B>}</div>);
+}
+function Campaigns({ list }: { list: Data[] }) {
+  const track = useRef<HTMLUListElement>(null), [on, setOn] = useState(0);
+  useEffect(() => {
+    const el = track.current; if (!el) return;
+    const sync = () => { const first = el.firstElementChild as HTMLElement | null; if (first) setOn(Math.round(el.scrollLeft / (first.getBoundingClientRect().width + 12))); };
+    el.addEventListener('scroll', sync, { passive: true }); sync();
+    return () => el.removeEventListener('scroll', sync);
+  }, [list.length]);
+  if (list.length === 1) return <Banner k={list[0]} h="h2" />;
+  return <>
+    <h2 className="sr-only" id="h-campaign">Campaigns</h2>
+    <ul className="h-scroll cp-track" ref={track} aria-label={`Campaigns, ${list.length} items, swipe for more`}>
+      {list.map((k, i) => <li key={i} className="cp-slide" aria-label={`${i + 1} of ${list.length}`}><Banner k={k} h="h3" /></li>)}</ul>
+    <div className="dots cp-dots" aria-hidden="true">{list.map((_, i) => <i key={i} className={i === on ? 'on' : undefined}></i>)}</div>
+  </>;
+}
+
 /* ---------- Modules, in the order the Admin sets ---------- */
 const Head = ({ id, title, all, extra }: { id: string; title: string; all?: boolean; extra?: ReactNode }) =>
   <div className="mod-head"><h2 className="sec-h" id={`h-${id}`}>{title}</h2>{all && <B className="btn btn-ghost btn-sm">See all</B>}{extra}</div>;
@@ -119,19 +147,15 @@ const MODULES: Record<string, (C: Data, guest: boolean) => ReactNode> = {
     <ul className="h-scroll mb-row" aria-labelledby="h-featured">{(C.blog || []).map((b: Data, i: number) => { const [g, t] = TOPIC[b.cat] || ['article', 't-blue']; return (
       <li key={i} className="mb-item"><B className="card mb-card"><span className={`mb-art ${t}`} aria-hidden="true"><i className="r1"></i><i className="r2"></i><span className="mb-ic"><Ico k={g} cls="f" /></span><span className="mb-read"><Ico k="time" size={16} />{b.read}</span></span>
         <span className="mb-txt"><span className="mb-cat">{b.cat}</span><span className="mb-t">{b.t}</span><span className="mb-d">{b.d}</span></span></B></li>); })}</ul></>,
-  campaign: C => { const k = C.campaign; if (!k) return null; return (
-    <div className="campaign"><span className="cp-glow" aria-hidden="true"></span><span className="cp-glass" aria-hidden="true"></span>
-      <span className="cp-badge" aria-hidden="true"><i className="cp-ring"></i><span className="cp-core"><Ico k={k.icon || 'vaccines'} /></span></span>
-      {k.tag && <span className="eyebrow">{k.tag}</span>}<h2 id="h-campaign">{k.title || 'Campaign title'}</h2>
-      {k.description && <p>{k.description}</p>}
-      {k.ctaLabel && <B className="btn btn-white cp-cta"><span>{k.ctaLabel}</span><Ico k="go" size={20} /></B>}</div>); },
+  campaign: C => { const list: Data[] = C.campaigns || []; return list.length ? <Campaigns list={list} /> : null; },
   services: C => { const list: Data[] = C.resources || []; return <><Head id="services" title="Services and resources" />
     {list.length ? <div className="h-scroll">{list.map((s, i) => (
       <B key={i} className={`card svc${s.highlight ? ' pv-hl' : ''}`}><span className={`svc-art a${i % 3}`} aria-hidden="true"><i className="s1"></i><i className="s2"></i><Ico k={s.icon} size={40} /></span>
         <span className="svc-body">{s.category && <span className="svc-cat">{s.category}</span>}<b>{s.title}</b>{s.description && <span>{s.description}</span>}</span></B>))}</div>
       : <p className="pv-empty">No services or resources are on.</p>}</>; },
   news: C => <><Head id="news" title="Announcements" />
-    <div className="card list ann">{(C.announcements || []).map((a: Data, i: number) => <Row key={i} lead={<span className="ann-date">{a.d}</span>} title={a.t} sub={a.s} end={a.isNew ? <span className="new-pill">New</span> : <Ico k="next" size={20} />} />)}</div></>,
+    {(C.announcements || []).length ? <div className="card list ann">{(C.announcements as Data[]).map((a, i) => <Row key={i} cls={a.highlight ? 'pv-hl' : undefined} lead={<span className="ann-date">{a.d}</span>} title={a.t} sub={a.s} end={a.isNew ? <span className="new-pill">New</span> : a.opens ? <Ico k="next" size={20} /> : <></>} />)}</div>
+      : <p className="pv-empty">No announcements are live.</p>}</>,
   visits: C => <><Head id="visits" title="Your next visits" extra={<span className="eyebrow">From MyChart</span>} />
     <div className="card list ann">{(C.visits || []).map((v: Data, i: number) => <Row key={i} lead={<span className="ann-date">{v.m} {v.d}</span>} title={`${v.type} · ${v.t}`} sub={`${v.who} · ${v.where}`} />)}</div></>,
   near: C => <><Head id="near" title="Near you" all />

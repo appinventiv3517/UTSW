@@ -1,7 +1,7 @@
 /* ---------- Declarative forms: render, read, validate ----------
    Field: { key, label, type, hint, required, max, options, show(data), placeholder, min, maxNum, readonly }
    Types: text, textarea, select, number, datetime (a Date and a Time input, one YYYY-MM-DDTHH:MM value), switch, color, icon,
-   alertIcon, image, destination, segment, radio, rules. Hints sit below their control. f.default: radio value when data has none;
+   alertIcon, image, destination, segment, radio, tone (radio cards with a color swatch, class tone-<value>), rules. Hints sit below their control. f.default: radio value when data has none;
    f.onSet(data): runs after the field changes. Every change hands the whole new data object to onChange. */
 /* EXTRA_GLYPHS: error hide_image remove_circle add lock help */
 import { useEffect, useState, type ReactNode } from 'react';
@@ -12,7 +12,7 @@ import { APPROVED_ICONS, ALERT_ICONS, ART, ART_NAMES, APP_SCREENS, MYCHART_TARGE
 import { clone, same, plural, fmtLocal, announce, cx } from '../app/util';
 import type { Data, Destination } from '../app/types';
 
-export type FieldType = 'text' | 'textarea' | 'select' | 'number' | 'datetime' | 'switch' | 'color' | 'icon' | 'alertIcon' | 'image' | 'destination' | 'segment' | 'radio' | 'rules';
+export type FieldType = 'text' | 'textarea' | 'select' | 'number' | 'datetime' | 'switch' | 'color' | 'icon' | 'alertIcon' | 'image' | 'destination' | 'segment' | 'radio' | 'tone' | 'rules';
 export interface FieldDef {
   key: string; label: string; type?: FieldType; hint?: string; required?: boolean; max?: number; rows?: number;
   options?: (string | [string, string])[] | ((d: Data) => (string | [string, string])[]); show?: (d: Data) => boolean;
@@ -97,12 +97,12 @@ export function Field({ f, data, err, prefix, onChange }: { f: FieldDef; data: D
           <button type="button" className="switch" role="switch" id={id} data-key={f.key} aria-checked={!!v} aria-labelledby={`${id}-l`} aria-describedby={f.hint ? `${id}-hint` : undefined} disabled={f.readonly}
             onClick={() => set(!v)}><span className="track" aria-hidden="true"></span></button></div>
       );
-    case 'radio': {
+    case 'radio': case 'tone': {
       const cur = v == null ? f.default : v;
       return (
-        <fieldset className={cx('field field-radio', err && 'has-error')} data-field={f.key}><legend>{f.label}<Req f={f} /></legend>
+        <fieldset className={cx('field field-radio', f.type === 'tone' && 'field-tone', err && 'has-error')} data-field={f.key}><legend>{f.label}<Req f={f} /></legend>
           <div className="radio-row">{optList(typeof f.options === 'function' ? f.options(data) : f.options || []).map(([ov, ol]) => (
-            <label key={ov} className="radio-card" htmlFor={`${id}-${ov}`}><input type="radio" name={id} id={`${id}-${ov}`} value={ov} data-key={f.key} checked={ov === cur} disabled={f.readonly} onChange={() => set(ov)} /><span>{ol}</span></label>))}
+            <label key={ov} className="radio-card" htmlFor={`${id}-${ov}`}><input type="radio" name={id} id={`${id}-${ov}`} value={ov} data-key={f.key} checked={ov === cur} disabled={f.readonly} onChange={() => set(ov)} />{f.type === 'tone' && <span className={`tone-sw tone-${ov}`} aria-hidden="true"></span>}<span>{ol}</span></label>))}
           </div>{hint}<ErrP id={id} err={err} /></fieldset>
       );
     }
@@ -227,6 +227,7 @@ export function describeData(from: Data | null | undefined, to: Data, fields: Fi
     if (f.type === 'switch' || typeof v === 'boolean') return v ? 'on' : 'off';
     if (f.type === 'datetime') return fmtLocal(v as string);
     if (f.type === 'image') return v === 'none' ? 'no image' : ART_NAMES[v as ArtKey];
+    if ((f.type === 'tone' || f.type === 'radio' || f.type === 'select') && Array.isArray(f.options)) { const o = optList(f.options).find(([ov]) => ov === String(v)); if (o) return o[1]; }
     return String(v);
   };
   new Set([...Object.keys(from), ...Object.keys(to)]).forEach(k => {

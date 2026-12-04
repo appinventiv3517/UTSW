@@ -24,6 +24,8 @@ export const APPROVED_ICONS = [
   { key: 'video', glyph: 'videocam', label: 'Video visits' },
   { key: 'vaccine', glyph: 'vaccines', label: 'Vaccines' },
   { key: 'syringe', glyph: 'syringe', label: 'Flu shots and injections' },
+  { key: 'heart', glyph: 'monitor_heart', label: 'Heart health' },
+  { key: 'safety', glyph: 'health_and_safety', label: 'Health and safety – screenings' },
   { key: 'rank', glyph: 'workspace_premium', label: 'Recognition – Why UT Southwestern' },
   { key: 'aid', glyph: 'volunteer_activism', label: 'Financial assistance' },
   { key: 'article', glyph: 'article', label: 'Articles and guides' },
@@ -69,7 +71,7 @@ export const ART = {
 };
 export const ART_NAMES = { a: 'Sample image A – arcs on Blue', b: 'Sample image B – circles on sky', c: 'Sample image C – card on Blue', d: 'Sample image D – ring on light blue', e: 'Sample image E – peaks on Blue', f: 'Sample image F – dashed ring on tint' };
 
-/* Content that stays outside the Admin (MedBlog feed, announcements, sample saved clinicians) – Guest Flow 2 sample content.
+/* Content that stays outside the Admin (MedBlog feed, sample saved clinicians) – Guest Flow 2 sample content.
    Browse by specialty is managed in Search configuration; Recent searches stay on each phone. */
 export const STATIC_CONTENT = {
   blog: [
@@ -78,11 +80,6 @@ export const STATIC_CONTENT = {
     { t: 'Inflammation and your heart: what the research says', cat: 'Heart health', d: 'Oct. 1', read: '6 min' },
     { t: 'Five ways to get ready for flu season', cat: 'Prevention', d: 'Sept. 28', read: '3 min' },
     { t: 'Skin checks at home: what to look for and when to call', cat: 'Cancer', d: 'Sept. 23', read: '4 min' }
-  ],
-  announcements: [
-    { d: 'Oct. 9', t: 'Saturday hours at Lakeview Primary Care', s: 'Open 8 a.m. to noon starting Oct. 17.', isNew: true },
-    { d: 'Oct. 2', t: 'Updated visitor guidelines', s: 'Two visitors per patient on inpatient units.' },
-    { d: 'Sept. 28', t: 'Find a doctor by language', s: 'Filter clinicians by the languages they speak.' }
   ],
   /* Shown only on devices that have saved clinicians (fictional clinicians from the design) */
   saved: [
@@ -112,9 +109,9 @@ export const HOME_MODULES = {
   tiles: { label: 'Quick links', desc: 'Six tiles, two a row: Wayfinding and Find a location, then four MyChart tasks. Managed in Quick links.', icon: 'apps', link: 'home-quick-links' },
   mychart: { label: 'MyChart sign-in card', desc: 'Guest only · Sign in or create a MyChart account.', icon: 'login', guestOnly: true },
   featured: { label: 'MedBlog', desc: 'Story cards for the newest MedBlog stories, with See all.', icon: 'newspaper' },
-  campaign: { label: 'Campaign banner', desc: 'The live campaign, managed in Campaigns. Ended campaigns hide automatically.', icon: 'campaign', link: 'home-campaigns' },
+  campaign: { label: 'Campaign banners', desc: 'Live campaigns as a swipeable row, one banner a page. Managed in Campaigns. Ended campaigns hide automatically.', icon: 'campaign', link: 'home-campaigns' },
   services: { label: 'Services and resources', desc: 'Swipeable cards managed in Services and resources.', icon: 'library_books', link: 'home-featured-cards' },
-  news: { label: 'Announcements', desc: 'Newest first, with a New tag on recent ones.', icon: 'feed' },
+  news: { label: 'Announcements', desc: 'The three newest, with a New tag on recent ones. Managed in Announcements.', icon: 'feed', link: 'home-announcements' },
   visits: { label: 'Your next visits', desc: 'Upcoming visits from MyChart. Read only – Epic stays the source.', icon: 'calendar_month' },
   near: { label: 'Near you', desc: 'Closest UT Southwestern locations to the patient.', icon: 'near_me' }
 };
@@ -182,8 +179,10 @@ export function seedDb(): Db {
   records.push(rec('home-layout-authenticated', 'homeLayout', 'Authenticated home layout', { head, modules: mods(['visits', 'tiles', 'near', 'featured', 'campaign', 'services', 'news']) }, { by: 'u1', at: '2026-10-20T15:00:00Z', comment: 'From the personalised homepage prototype – pending the signed-in design' }));
 
   /* ---- Campaigns (SOW: three to five for the MVP) ---- */
-  const camp = (o: Data) => ({ type: 'Seasonal', tag: 'Flu season', icon: 'vaccines', description: '', ctaLabel: 'Learn more', destination: { type: 'screen', value: 'Find Care' }, audience: 'seg-all', start: '2026-10-01T08:00', end: '2026-12-31T23:59', timeZone: TZ, enabled: true, ...o });
-  records.push(rec('campaign-flu', 'campaign', 'Flu shots are here', camp({ title: 'Flu shots are here', tag: 'Flu season', icon: 'syringe', description: 'Walk-in flu shot clinics are open weekdays, 8 a.m. to 5 p.m., through Dec. 18.', ctaLabel: 'Find a flu shot clinic', destination: { type: 'screen', value: 'Flu shot locations' }, start: '2026-10-01T06:00', end: '2026-11-30T23:59' }), { at: '2026-09-28T15:00:00Z' }));
+  const camp = (o: Data) => ({ tone: 'blue', type: 'Seasonal', tag: 'Flu season', icon: 'vaccines', description: '', ctaLabel: 'Learn more', destination: { type: 'screen', value: 'Find Care' }, audience: 'seg-all', start: '2026-10-01T08:00', end: '2026-12-31T23:59', timeZone: TZ, enabled: true, ...o });
+  records.push(rec('campaign-flu', 'campaign', 'Flu shots are here', camp({ title: 'Flu shots are here', tag: 'Flu season', icon: 'syringe', description: 'Walk-in flu shot clinics are open weekdays, 8 a.m. to 5 p.m., through Dec. 18.', ctaLabel: 'Find a flu shot clinic', destination: { type: 'screen', value: 'Flu shot locations' }, start: '2026-10-01T06:00', end: '2026-12-18T23:59' }), { at: '2026-09-28T15:00:00Z' }));
+  records.push(rec('campaign-heart', 'campaign', 'Free blood pressure checks', camp({ tone: 'purple', type: 'Awareness', tag: 'Heart health', icon: 'monitor_heart', title: 'Free blood pressure checks', description: 'Stop by a UTSW pharmacy on Saturdays in December, 9 a.m. to noon. No appointment needed.', ctaLabel: 'See locations', destination: { type: 'screen', value: 'Locations' }, start: '2026-11-28T08:00', end: '2026-12-31T23:59' }), { at: '2026-11-25T15:00:00Z' }));
+  records.push(rec('campaign-mammo-sat', 'campaign', 'Mammograms, now on Saturdays', camp({ tone: 'teal', type: 'Service', tag: 'Screenings', icon: 'health_and_safety', title: 'Mammograms, now on Saturdays', description: 'Book a screening mammogram at Lakeview or Richardson. Most plans cover one a year.', ctaLabel: 'Schedule in MyChart', destination: { type: 'mychart', value: 'Visits' }, start: '2026-12-01T08:00', end: '2027-01-31T23:59' }), { at: '2026-11-27T15:00:00Z' }));
   records.push(rec('campaign-summer', 'campaign', 'Summer safety', camp({ type: 'Seasonal', tag: 'Summer safety', icon: 'health_and_safety', title: 'Beat the heat this summer', description: 'Know the signs of heat illness and when to get care.', ctaLabel: 'Read the tips', destination: { type: 'screen', value: 'MedBlog' }, start: '2026-06-01T08:00', end: '2026-09-30T23:59' }), { at: '2026-05-28T15:00:00Z' }));
   records.push(rec('campaign-estimates', 'campaign', 'Know your costs before your visit', camp({ type: 'Service', tag: 'New online', icon: 'receipt_long', title: 'Know your costs before your visit', description: 'Get a price estimate based on your insurance in about 5 minutes.', ctaLabel: 'Get an estimate', destination: { type: 'screen', value: 'Price estimates' }, start: '2027-01-04T08:00', end: '2027-02-26T23:59' }),
     { state: 'ahead', at: '2026-10-20T15:00:00Z', next: camp({ type: 'Service', tag: 'New online', icon: 'receipt_long', title: 'Know your costs before your visit', description: 'Get a price estimate based on your insurance in about 5 minutes, in English or Spanish.', ctaLabel: 'Get an estimate', destination: { type: 'screen', value: 'Price estimates' }, start: '2027-01-04T08:00', end: '2027-02-26T23:59' }) }));
@@ -211,6 +210,15 @@ export function seedDb(): Db {
     fc('guide', 'Resources', 'New patient guide', 'Insurance, forms, and what to bring', 'article', { type: 'screen', value: 'New patient guide' }, 3),
     fc('billing', 'Resources', 'Billing and insurance', 'Estimates, payment plans, and help', 'receipt_long', { type: 'screen', value: 'Billing and insurance' }, 4, { state: 'live+draft', next: { category: 'Resources', title: 'Billing and insurance', subtitle: 'Estimates, payment plans, and financial assistance', icon: 'receipt_long', iconAlt: '', destination: { type: 'screen', value: 'Billing and insurance' }, order: 4, enabled: true } }),
     fc('aid', 'Resources', 'Financial assistance', 'See if you qualify for help with costs', 'volunteer_activism', { type: 'screen', value: 'Financial assistance' }, 5, { state: 'draft', by: 'u3', at: '2026-10-29T18:30:00Z', comment: 'Proposed fifth card' }));
+
+  /* ---- Announcements (Guest Flow 2 Announcements module): short notices, newest first, New tag on recent ones (sample content) ---- */
+  const an = (k: string, title: string, summary: string, start: string, o: Data = {}, opts?: RecOpts) => rec(`announcement-${k}`, 'announcement', title,
+    { title, summary, destination: { type: 'none', value: '' }, newDays: '7', audience: 'seg-all', startMode: 'scheduled', start, end: '', timeZone: TZ, enabled: true, ...o }, { at: '2026-11-01T15:00:00Z', by: 'u2', ...opts });
+  records.push(
+    an('lakeview-saturday', 'Saturday hours at Lakeview Primary Care', 'Open 8 a.m. to noon starting Dec. 5.', '2026-12-01T08:00', { destination: { type: 'screen', value: 'Locations' } }, { at: '2026-11-30T16:00:00Z' }),
+    an('visitors', 'Updated visitor guidelines', 'Two visitors per patient on inpatient units.', '2026-11-20T08:00', {}, { at: '2026-11-19T16:00:00Z' }),
+    an('language', 'Find a doctor by language', 'Filter clinicians by the languages they speak.', '2026-11-12T08:00', { destination: { type: 'screen', value: 'Find Care' } }, { at: '2026-11-11T16:00:00Z' }),
+    an('holiday', 'Holiday hours for clinics', 'Most clinics close Dec. 24 and 25, and Jan. 1.', '2026-12-15T08:00', { end: '2027-01-02T23:59' }, { state: 'draft', by: 'u3', at: '2026-12-02T17:00:00Z', comment: 'Holiday hours notice' }));
 
   /* ---- Content and navigation ---- */
   const di = (id: string, label: string, icon: string, dest: Data, visible = true, sub = '') => ({ id, label, sub, icon, destination: dest, visible });
@@ -355,5 +363,5 @@ export function seedDb(): Db {
     { id: uid('au'), at: t('2026-09-01T15:00:00Z'), by: 'u1', action: 'User deactivated', target: 'Grace Liu', targetId: 'u7', targetType: 'user', environment: null, version: null, comment: 'Moved to another department', before: { status: 'Active' }, after: { status: 'Deactivated' } },
     { id: uid('au'), at: t('2026-08-10T15:00:00Z'), by: 'u1', action: 'Role changed', target: 'Theo Adams', targetId: 'u8', targetType: 'user', environment: null, version: null, comment: '', before: { role: 'Admin' }, after: { role: 'Marketing' } });
 
-  return { schema: 10, records: Object.fromEntries(records.map(r => [r.id, r])), users, notifications, wayfinding, integrations, settings, audit, zeroResults };
+  return { schema: 11, records: Object.fromEntries(records.map(r => [r.id, r])), users, notifications, wayfinding, integrations, settings, audit, zeroResults };
 }

@@ -10,10 +10,10 @@ import { WayfindingPage } from './wayfinding';
 import { facilityPages } from './facility-pages';
 import { adminPages } from './admin-pages';
 import { ProfilePage } from './profile';
-import { campaignPages, alertPages, quickLinkPages, resourcePages, segmentPages } from './collection';
+import { campaignPages, alertPages, quickLinkPages, resourcePages, announcementPages, segmentPages } from './collection';
 
 export const PAGES: Record<string, Page> = {
-  ...campaignPages, ...alertPages, ...quickLinkPages, ...resourcePages, ...segmentPages,
+  ...campaignPages, ...alertPages, ...quickLinkPages, ...resourcePages, ...announcementPages, ...segmentPages,
   ...configPages,
   'home-layout': HomeLayoutPage,
   dashboard: DashboardPage,

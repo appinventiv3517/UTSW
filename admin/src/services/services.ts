@@ -9,7 +9,7 @@ import type { ConfigRecord, ConfigType, Data, Db, Env, Store, User, Notification
 export const MockSettings = { latency: [160, 380] as [number, number], simulateErrors: false };
 export class ServiceError extends Error {}
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
-export const SCHEMA = 10;
+export const SCHEMA = 11;
 export let DB: Store = null as unknown as Store;
 export function loadDb(): void {
   const saved = store.read<Store>();
@@ -57,6 +57,7 @@ export const CONFIG_TYPES: Record<ConfigType, { label: string; area: Area; suppo
   alert: { label: 'Emergency alert', area: 'alerts', supportsRollback: true, route: 'home-alerts' },
   quickLink: { label: 'Quick link', area: 'quickLinks', supportsRollback: true, route: 'home-quick-links' },
   featuredCard: { label: 'Services and resources card', area: 'featuredCards', supportsRollback: true, route: 'home-featured-cards' },
+  announcement: { label: 'Announcement', area: 'announcements', supportsRollback: true, route: 'home-announcements' },
   drawer: { label: 'Menu', area: 'drawer', supportsRollback: true, route: 'content-drawer' },
   globalColors: { label: 'Global colors', area: 'colors', supportsRollback: true, route: 'content-colors' },
   appEntry: { label: 'App entry', area: 'appEntry', supportsRollback: true, route: 'content-app-entry' },
@@ -72,7 +73,7 @@ export const CONFIG_TYPES: Record<ConfigType, { label: string; area: Area; suppo
   facilityPlaces: { label: 'Places and catalogs', area: 'facility', supportsRollback: true, route: 'facility-places' },
   wayfinding3d: { label: '3D map and directions', area: 'wayfinding', supportsRollback: true, route: 'wayfinding-3d' }
 };
-export const recLink = (r: ConfigRecord): string => CONFIG_TYPES[r.type].route + (['campaign', 'alert', 'quickLink', 'featuredCard', 'segment'].includes(r.type) ? `-${r.id}` : '');
+export const recLink = (r: ConfigRecord): string => CONFIG_TYPES[r.type].route + (['campaign', 'alert', 'quickLink', 'featuredCard', 'announcement', 'segment'].includes(r.type) ? `-${r.id}` : '');
 /* What each environment holds */
 export const dataAt = (r: ConfigRecord, env: Env | string): Data | null => (env === 'draft' ? r.draft && r.draft.data : env === 'demo' ? r.demo && r.versions[r.demo].data : r.production && r.versions[r.production].data) || null;
 export const latestData = (r: ConfigRecord): Data => (dataAt(r, 'draft') || dataAt(r, 'demo') || dataAt(r, 'production')) as Data;

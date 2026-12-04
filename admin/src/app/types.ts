@@ -2,7 +2,7 @@
 import type { Role } from './permissions';
 
 export type Env = 'draft' | 'demo' | 'production';
-export type ConfigType = 'homeLayout' | 'campaign' | 'alert' | 'quickLink' | 'featuredCard' | 'drawer' | 'globalColors' | 'appEntry'
+export type ConfigType = 'homeLayout' | 'campaign' | 'alert' | 'quickLink' | 'featuredCard' | 'announcement' | 'drawer' | 'globalColors' | 'appEntry'
   | 'searchMappings' | 'searchSynonyms' | 'searchSpecialties' | 'searchTop' | 'searchRanking' | 'segment' | 'locations'
   | 'facilityWhy' | 'facilityNearby' | 'facilityPlaces' | 'wayfinding3d';
 

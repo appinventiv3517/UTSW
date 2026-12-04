@@ -17,7 +17,7 @@ import { ChangeList, HistoryCard, useLeaveGuard } from '../ui/Lifecycle';
 import { FeatureBar } from '../ui/FeatureBar';
 import { PreviewCard, recSources, appContent, colorsFor } from '../ui/preview';
 import { confirmDialog, toast } from '../ui/overlays';
-import { announce, clone, cx, fmtLocal, same, windowStatus } from '../app/util';
+import { announce, clone, cx, fmtLocal, plural, same, windowStatus } from '../app/util';
 import type { ConfigRecord, Data, LayoutData, LayoutModule } from '../app/types';
 
 type ModId = keyof typeof HOME_MODULES;
@@ -128,12 +128,15 @@ function LayoutEditor({ aud, rec0, dirtyRef }: { aud: 'guest' | 'authenticated';
     if (!c.ok) return;
     setWorking(clone(base)); requestAnimationFrame(() => document.getElementById('ed-h')?.focus()); announce('Changes discarded');
   };
-  /* The Campaign banner row names the live campaign; ended campaigns hide themselves */
+  /* The Campaign banners and Announcements rows name what is live; ended items hide themselves */
   const moduleDesc = (id: string) => {
-    if (id !== 'campaign') return meta(id).desc;
+    if (id !== 'campaign' && id !== 'news') return meta(id).desc;
     const fits = (d: Data) => !d.audience || d.audience === 'seg-all' || (aud === 'guest' ? d.audience !== 'seg-signedin' : d.audience !== 'seg-guests');
-    const live = ConfigService.peekAll('campaign').map(r => dataAt(r, 'production')).filter((d): d is Data => !!d && d.enabled !== false && fits(d) && windowStatus(d) === 'active');
-    return live.length ? `Live: ${live[0].title} · until ${fmtLocal(live[0].end, false).replace(/\.$/, '')}. Ended campaigns hide automatically.` : 'No campaign is live, so the module hides itself. Ended campaigns hide automatically.';
+    const live = ConfigService.peekAll(id === 'campaign' ? 'campaign' : 'announcement').map(r => dataAt(r, 'production')).filter((d): d is Data => !!d && d.enabled !== false && fits(d) && windowStatus(d) === 'active');
+    if (id === 'news') return live.length ? `${plural(live.length, 'announcement')} live; the three newest show. Managed in Announcements.` : 'No announcement is live, so the module hides itself. Managed in Announcements.';
+    if (!live.length) return 'No campaign is live, so the module hides itself. Ended campaigns hide automatically.';
+    if (live.length === 1) return `Live: ${live[0].title} · until ${fmtLocal(live[0].end, false).replace(/\.$/, '')}. Ended campaigns hide automatically.`;
+    return `${live.length} live, as a swipeable row: ${live.sort((a, b) => String(a.start).localeCompare(String(b.start))).map(d => d.title).join(', ')}. Ended campaigns hide automatically.`;
   };
 
   /* ---------- Pointer drag (mouse, pen and touch on the handle; mouse anywhere on the row) ----------
