@@ -94,7 +94,10 @@ const SCREENS = [
   S(HOME, 'home-quick-link-msg', 'Home Screen / Quick link – Message your doctor', 'home-quick-links-quick-link-msg'),
   S(HOME, 'home-services', 'Home Screen / Services and resources', 'home-featured-cards'),
   S(HOME, 'home-service-new', 'Home Screen / New resource card', 'home-featured-cards-new'),
-  S(HOME, 'home-service-way', 'Home Screen / Resource card – Directions on campus', 'home-featured-cards-featured-card-wayres')
+  S(HOME, 'home-service-way', 'Home Screen / Resource card – Directions on campus', 'home-featured-cards-featured-card-wayres'),
+  S(HOME, 'home-announcements', 'Home Screen / Announcements', 'home-announcements'),
+  S(HOME, 'home-announcement-new', 'Home Screen / New announcement', 'home-announcements-new'),
+  S(HOME, 'home-announcement-lakeview', 'Home Screen / Announcement – Saturday hours at Lakeview', 'home-announcements-announcement-lakeview-saturday')
 ];
 
 (async () => {

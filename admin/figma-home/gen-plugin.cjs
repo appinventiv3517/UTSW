@@ -1,10 +1,10 @@
 /* Bundles the Home Screen rebuild into a local Figma plugin (no per-screen MCP calls):
-     node admin/figma-home/gen-plugin.cjs <packDir> <ids.json>  → admin/figma-home/plugin/code.js
+     node admin/figma-home/gen-plugin.cjs <packDir> <ids.json> <home-al.json>  → admin/figma-home/plugin/code.js
    Run it in Figma desktop: Plugins → Development → Import plugin from manifest → admin/figma-home/plugin/manifest.json.
    It rebuilds the Admin shell components (top bar, sidebar variants) on Admin – Components, then replaces every
    "Home Screen / …" frame on Admin – Home Screen in place. Icons come from the existing library (ids.json). */
 const fs = require('fs'), path = require('path');
-const [, , PK, IDS] = process.argv;
+const [, , PK, IDS, EXPORT] = process.argv;
 const rd = f => JSON.parse(fs.readFileSync(path.join(PK, f), 'utf8'));
 const common = rd('common.json'), comps = rd('comps.json');
 const ids = JSON.parse(fs.readFileSync(IDS, 'utf8'));
@@ -12,6 +12,12 @@ const builder = fs.readFileSync(path.join(__dirname, 'builder.js'), 'utf8').repl
 const src = fs.readFileSync(path.join(__dirname, 'gen.cjs'), 'utf8');
 const V = eval('(' + src.match(/const V = (\{[\s\S]*?\n\});/)[1] + ')');
 const TS = eval('(' + src.match(/const TS = (\{[\s\S]*?\n\});/)[1] + ')');
+/* Table column widths per screen, from the export (header row of each table) */
+const COLS = {};
+for (const sc of JSON.parse(fs.readFileSync(EXPORT, 'utf8')).flows[0].screens) {
+  (function w(n) { if (!n || typeof n !== 'object') return; if (n.n === 'thead' && !COLS[sc.name]) { const tr = (n.ch || []).find(c => c.n === 'tr'); if (tr) COLS[sc.name] = (tr.ch || []).filter(c => !c.abs).map(c => Math.round(c.w * 100) / 100); } (n.ch || []).forEach(w); })(sc.tree);
+}
+const tidy = fs.readFileSync(path.join(__dirname, 'tidy-lib.js'), 'utf8');
 const screens = fs.readdirSync(PK).filter(f => /^screen-.*-0\.json$/.test(f)).sort().map(f => { const c = rd(f); return [c.screen, c.kids[0]]; });
 const OUT = path.join(__dirname, 'plugin'); fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ name: 'UTSW MyCare Admin – Home Screen rebuild', id: 'utsw-mycare-home-rebuild', api: '1.0.0', main: 'code.js', editorType: ['figma'], documentAccess: 'dynamic-page', networkAccess: { allowedDomains: ['none'] } }, null, 2));
@@ -22,6 +28,8 @@ const TS = ${JSON.stringify(TS)};
 const ICON = ${JSON.stringify(ids.icons)};
 const COMPS = ${JSON.stringify(comps)};
 const SCREENS = ${JSON.stringify(screens)};
+const COLS = ${JSON.stringify(COLS)};
+${tidy}
 async function __B(ICON, COMP) {
 ${builder}
 return { build, keepSingles, count: () => count };
@@ -76,7 +84,10 @@ async function main() {
     noAL += root.findAllWithCriteria({ types: ['FRAME'] }).filter(f => f.layoutMode === 'NONE').length;
   }
   old.forEach(o => o.remove());
-  return 'Rebuilt the Admin shell and ' + SCREENS.length + ' Home Screen frames (' + noAL + ' frames without auto layout: logo and floating layers).';
+  /* 3. Cleanup: space-between rows, right alignment, auto-size text, text styles, table columns */
+  figma.notify('Tidying the frames…', { timeout: 2000 });
+  const t = await tidyScreens(hpage.children.filter(c => c.type === 'FRAME' && SCREENS.some(([n]) => n === c.name)), COLS);
+  return 'Rebuilt the Admin shell and ' + SCREENS.length + ' Home Screen frames, then tidied them (' + t.between + ' rows set to Space between, ' + t.textAuto + ' text layers auto-sized, ' + t.styled + ' text runs linked to styles, ' + t.tables + ' table rows aligned).';
 }
 main().then(m => figma.closePlugin(m), e => figma.closePlugin('Rebuild failed: ' + (e && e.message || e)));
 `);

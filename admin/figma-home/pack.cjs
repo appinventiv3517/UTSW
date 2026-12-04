@@ -88,7 +88,7 @@ function enc(n) {
 
 /* ---- Shared parts become components ---- */
 const find = (n, re) => { if (re.test(n.n || '')) return n; for (const c of n.ch || []) { const r = find(c, re); if (r) return r; } return null; };
-const ACTIVE = { 'home-layout': 'Layout', 'home-campaign': 'Campaigns', 'home-alert': 'Emergency alerts', 'home-quick-link': 'Quick links', 'home-service': 'Services and resources' };
+const ACTIVE = { 'home-layout': 'Layout', 'home-campaign': 'Campaigns', 'home-alert': 'Emergency alerts', 'home-quick-link': 'Quick links', 'home-service': 'Services and resources', 'home-announcement': 'Announcements' };
 const activeOf = id => Object.entries(ACTIVE).find(([k]) => id.startsWith(k))[1];
 const screens = D.flows[0].screens;
 const topSrc = find(screens[0].tree, /header\.topbar/);
