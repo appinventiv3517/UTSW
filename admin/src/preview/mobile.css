@@ -209,7 +209,7 @@ html:not(.ms-ready) .ms{color:transparent!important}
 .campaign > .eyebrow + h3,.campaign > h3 + p{margin-top:calc(var(--sp-12) * -1)}
 .campaign h3{font-size:var(--fs-24); line-height:var(--lh-24); font-weight:700; max-width:calc(100% - 76px); text-wrap:balance}
 /* Several campaigns (guest-v2, Dec 3): one banner a page, the next one peeks in; page dots below */
-.cp-track{list-style:none; margin-block:0; padding-block:var(--sp-4); align-items:stretch; scroll-snap-type:x mandatory}
+.cp-track{list-style:none; margin-block:0; padding-block:var(--sp-4); align-items:stretch; scroll-snap-type:x mandatory; scroll-padding-inline:var(--sp-16)}
 .cp-slide{flex:0 0 calc(100% - 24px); scroll-snap-align:start; display:flex}
 .cp-slide > .campaign{flex:1; justify-content:flex-start}
 .cp-slide > .campaign .cp-cta{margin-top:auto}
