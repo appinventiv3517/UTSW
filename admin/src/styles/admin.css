@@ -469,6 +469,12 @@ select.input:disabled{cursor:not-allowed}
 .stat .ms{color:var(--blue)}
 .stat b{font-size:var(--t20); color:var(--ink); margin-right:var(--s1); font-variant-numeric:tabular-nums}
 .badges{display:inline-flex; flex-wrap:wrap; gap:var(--s1)}
+.env-chip{display:inline-flex; vertical-align:middle; border-radius:var(--r-pill); border:1px solid var(--blue); overflow:hidden; white-space:nowrap}
+.env-chip .seg{display:inline-flex; align-items:center; gap:var(--s1); min-height:22px; padding:0 var(--s2) 0 6px; font-size:var(--t12); font-weight:700; line-height:1.2}
+.env-chip .seg + .seg{border-left:1px solid var(--blue)}
+.env-chip .seg-production{background:var(--ctl); color:#FFFFFF}
+.env-chip .seg-demo{background:var(--tint); color:var(--blue)}
+.env-chip .seg-draft{background:var(--surface); color:var(--blue)}
 .ph-badges{display:flex; flex-wrap:wrap; gap:var(--s1)}
 .row-link{display:inline-flex; align-items:center; gap:var(--s2); font-weight:600; color:var(--blue); text-decoration:none}
 .row-link:hover span{text-decoration:underline}
@@ -581,7 +587,7 @@ fieldset.field legend{font-weight:600; font-size:var(--t14); padding:0; margin-b
 .tone-blue{background:linear-gradient(140deg,#0A4E86 0%,#004278 46%,#00264A 100%)}
 .tone-purple{background:linear-gradient(140deg,#7A4BB5 0%,#5B2E91 46%,#33175A 100%)}
 .tone-teal{background:linear-gradient(140deg,#00838C 0%,#006470 46%,#00393F 100%)}
-.tone-cell{display:inline-flex; align-items:center; gap:var(--s2)}
+.tone-cell{display:inline-flex; align-items:center; gap:var(--s2); white-space:nowrap}
 .tone-cell .tone-sw{width:16px; height:16px}
 .img-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:var(--s2)}
 .img-opt{display:grid; gap:var(--s1); padding:var(--s1); border-radius:var(--r-md); box-shadow:inset 0 0 0 1px var(--line); cursor:pointer; position:relative; background:var(--surface)}

@@ -117,7 +117,7 @@ function HistoryPage(_: PageProps) {
               { key: 'name', label: 'Configuration', sortable: true, sortValue: r => r.name.toLowerCase(), render: r => <a className="row-link" href={`#${recLink(r)}`}>{r.name}</a> },
               { key: 'type', label: 'Type', sortable: true, sortValue: r => TYPE_LABEL(r.type), render: r => TYPE_LABEL(r.type) },
               { key: 'versions', label: 'Versions', sortable: true, sortValue: r => Object.keys(r.versions).length, render: r => String(Object.keys(r.versions).length), cls: 'num' },
-              { key: 'status', label: 'Publishing', render: r => <EnvBadges r={r} /> },
+              { key: 'status', label: 'Publishing', render: r => <EnvBadges r={r} compact /> },
               { key: 'rb', label: 'Rollback', render: r => CONFIG_TYPES[r.type].supportsRollback ? <Badge kind="live" text="Supported" /> : <Muted>Not supported</Muted> },
               { key: 'updated', label: 'Last change', sortable: true, sortValue: lastChange, render: r => <span className="nowrap">{fmtDateTime(lastChange(r))}</span> },
               { key: 'v', label: 'Versions', hideLabel: true, render: r => Object.keys(r.versions).length ? <Btn label={`Versions of ${r.name}`} icon="history" variant="text" iconOnly data-ver={r.id} onClick={() => versions(r)} /> : null }]} />
@@ -288,7 +288,7 @@ function TargetingPage(_: PageProps) {
                     <Select id={`tg-${r.id}`} className="input input-sm" labelId={`tg-${r.id}-lbl`} options={opts} value={latestData(r).audience} disabled={busy === r.id} data={{ tg: r.id }} onChange={v => change(r, v, recs)} /></>
                   : segmentName(latestData(r).audience) },
                 { key: 'live', label: 'In production', render: r => { const d = dataAt(r, 'production'); return d ? segmentName(d.audience) : <Muted>Not published</Muted>; } },
-                { key: 'status', label: 'Publishing', render: r => <EnvBadges r={r} /> }]} />
+                { key: 'status', label: 'Publishing', render: r => <EnvBadges r={r} compact /> }]} />
           </div></section>
           <p className="note-line"><Icon name="info" size={20} /><span>Home module visibility by segment and notification targeting are set on the Home screen layout (per audience) and on each notification.</span></p>
         </>;
