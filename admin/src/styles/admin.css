@@ -102,7 +102,7 @@ main:focus{outline:none}
 .ph-main{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s3)}
 h1{font-size:var(--t28); line-height:1.2; font-weight:700; letter-spacing:-.015em; color:var(--blue)}
 h1:focus{outline:none}
-.lede{max-width:120ch; color:var(--ink-2); text-wrap:balance}
+.lede{color:var(--ink-2); text-wrap:pretty}
 
 /* ===================== Buttons ===================== */
 .btn{position:relative; min-height:var(--hit); padding:0 var(--s4); border:0; border-radius:var(--r-pill); display:inline-flex; align-items:center; justify-content:center; gap:var(--s2);

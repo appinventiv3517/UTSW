@@ -221,9 +221,9 @@ export const CAMPAIGN_TONES: [string, string][] = [['blue', 'UTSW Blue'], ['purp
 const toneName = (t?: string) => (CAMPAIGN_TONES.find(([k]) => k === (t || 'blue')) || CAMPAIGN_TONES[0])[1];
 export const campaignPages = defineCollection({
   route: 'home-campaigns', type: 'campaign', area: 'campaigns', section: 'Home Screen', title: 'Campaigns', noun: 'campaign', newLabel: 'New campaign', icon: 'campaign',
-  lede: 'Promotional banners in the Campaign banners module. Live campaigns show as a swipeable row, one banner a page with page dots, in the order they started. Ended campaigns hide themselves.',
+  lede: 'Promotional banners on the home screen, shown as a swipeable row in the order they started. Ended campaigns hide themselves.',
   summary: list => { const live = list.filter(r => windowStatus(latestData(r)) === 'active').length;
-    return live > 1 ? <NoteLine>{live} campaigns are live. Patients see the ones for their audience as a swipeable row, the earliest start first.</NoteLine> : null; },
+    return live > 1 ? <NoteLine>{live} campaigns are live. Each patient sees the ones for their audience.</NoteLine> : null; },
   defaults: () => ({ title: '', tone: 'blue', type: 'Seasonal', tag: '', icon: 'vaccines', description: '', ctaLabel: '', destination: { type: 'screen', value: 'Find Care' }, audience: 'seg-all', start: nowLocal().slice(0, 11) + '08:00', end: '', timeZone: TZ, enabled: true }),
   sections: [
     { title: 'Content', fields: [
@@ -255,7 +255,7 @@ const ALERT_LEVELS: [string, string][] = [['emergency', 'Emergency – red banne
 const LevelBadge = ({ d }: { d: Data }) => d.level === 'advisory' ? <Badge kind="demo" text="Advisory" /> : <Badge kind="changes" text="Emergency" />;
 export const alertPages = defineCollection({
   route: 'home-alerts', type: 'alert', area: 'alerts', section: 'Home Screen', title: 'Emergency alerts', noun: 'emergency alert', newLabel: 'New emergency alert', icon: 'warning', cls: 'alert-page',
-  lede: 'Urgent safety and service messages pinned to the top of the home screen while they’re active. Use them only for emergencies and disruptions – never for promotions.',
+  lede: 'Urgent safety and service messages pinned to the top of the home screen. Use them only for emergencies, never for promotions.',
   banner: <div className="alert-banner" role="note"><Icon name="warning" size={24} className="f1" /><div><p className="ab-t">Emergency alerts reach every patient in the audience as soon as they’re active</p><p>Check the wording on demo first. Emergency alerts show before advisories, then the newest first. The first one shows open; the rest fold under “more alerts”.</p></div></div>,
   formCls: 'alert-form', formTitle: 'Alert details',
   nameIcon: d => d.icon,
@@ -337,7 +337,7 @@ export const resourcePages = defineCollection({
 /* ---- Announcements (Guest Flow 2 Announcements module): short notices, newest first, New tag on recent ones ---- */
 export const announcementPages = defineCollection({
   route: 'home-announcements', type: 'announcement', area: 'announcements', section: 'Home Screen', title: 'Announcements', noun: 'announcement', newLabel: 'New announcement', icon: 'feed',
-  lede: `Short notices in the Announcements module on the home screen. The ${ANN_MAX} newest live ones show, newest first, with a New tag on recent ones. Ended announcements hide themselves.`,
+  lede: `Short notices on the home screen. The ${ANN_MAX} newest live ones show, newest first; ended ones hide themselves.`,
   summary: list => { const live = list.filter(r => windowStatus(latestData(r)) === 'active').length;
     return live > ANN_MAX ? <NoteLine>{live} announcements are live. The home screen shows the {ANN_MAX} newest.</NoteLine> : null; },
   nameSub: d => d.summary, defaultSort: { key: 'posted', dir: 'desc' },
