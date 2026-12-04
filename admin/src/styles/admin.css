@@ -469,12 +469,8 @@ select.input:disabled{cursor:not-allowed}
 .stat .ms{color:var(--blue)}
 .stat b{font-size:var(--t20); color:var(--ink); margin-right:var(--s1); font-variant-numeric:tabular-nums}
 .badges{display:inline-flex; flex-wrap:wrap; gap:var(--s1)}
-.env-chip{display:inline-flex; vertical-align:middle; border-radius:var(--r-pill); border:1px solid var(--blue); overflow:hidden; white-space:nowrap}
-.env-chip .seg{display:inline-flex; align-items:center; gap:var(--s1); min-height:22px; padding:0 var(--s2) 0 6px; font-size:var(--t12); font-weight:700; line-height:1.2}
-.env-chip .seg + .seg{border-left:1px solid var(--blue)}
-.env-chip .seg-production{background:var(--ctl); color:#FFFFFF}
-.env-chip .seg-demo{background:var(--tint); color:var(--blue)}
-.env-chip .seg-draft{background:var(--surface); color:var(--blue)}
+.env-stack{display:inline-flex; flex-direction:column; align-items:flex-start; gap:2px}
+.env-next{font-size:var(--t12); line-height:1.35; color:var(--ink-2); white-space:nowrap}
 .ph-badges{display:flex; flex-wrap:wrap; gap:var(--s1)}
 .row-link{display:inline-flex; align-items:center; gap:var(--s2); font-weight:600; color:var(--blue); text-decoration:none}
 .row-link:hover span{text-decoration:underline}

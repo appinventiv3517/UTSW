@@ -17,15 +17,13 @@ export const ChangeList = ({ items }: { items: string[] }) => items.length
   : <p className="muted">No differences.</p>;
 
 /* Environment status badges for list rows */
-/* In tables, an item in more than one environment gets one segmented chip (production, then demo, then the draft)
-   instead of a stack of chips; each segment keeps its badge color and icon, and the full wording is read out and on hover */
+/* In tables, an item in more than one environment shows one chip for its furthest state that patients can see
+   (production if it is live, else demo), and what is waiting behind it as a line of plain text under the chip */
 function EnvChip({ r }: { r: ConfigRecord }) {
-  const segs: [string, string, string, string][] = [];
-  if (r.production) segs.push(['production', 'public', `v${r.production}`, `Production v${r.production}`]);
-  if (r.demo && r.demo !== r.production) segs.push(['demo', 'science', `v${r.demo}`, `Demo v${r.demo}`]);
-  if (r.draft) segs.push(r.review ? ['draft', 'rate_review', 'Review', 'Draft, review requested'] : r.draft.changesRequested ? ['draft', 'undo', 'Changes', 'Draft, changes requested'] : ['draft', 'edit_note', 'Draft', 'Draft']);
-  const full = segs.map(x => x[3]).join(', ');
-  return <span className="env-chip" title={full}><span className="vh">{full}</span>{segs.map(([k, ic, t]) => <span key={k} className={`seg seg-${k}`} aria-hidden="true"><Icon name={ic} size={16} /><span>{t}</span></span>)}</span>;
+  const demoAhead = !!r.demo && r.demo !== r.production;
+  const chip = r.production ? <Badge kind="production" text={`Production v${r.production}`} /> : <Badge kind="demo" text={`Demo v${r.demo}`} />;
+  const next = [r.production && demoAhead ? `Demo v${r.demo}, not live yet` : '', r.draft ? (r.review ? 'Draft in review' : r.draft.changesRequested ? 'Changes requested' : 'Draft open') : ''].filter(Boolean).join(' · ');
+  return <span className="env-stack">{chip}<span className="env-next">{next}</span></span>;
 }
 export function EnvBadges({ r, compact }: { r: ConfigRecord; compact?: boolean }) {
   const n = (r.production ? 1 : 0) + (r.demo && r.demo !== r.production ? 1 : 0) + (r.draft ? 1 : 0);
