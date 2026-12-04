@@ -50,7 +50,7 @@ export function defineCollection(cfg: CollectionCfg): Record<string, Page> {
         return sub ? <div className={cx('name-cell', cfg.nameIcon && 'has-ic')}>{link}<span className="name-sub">{sub}</span></div> : link;
       } },
       ...cfg.columns.map(c => ({ ...c, render: (r: ConfigRecord) => c.render(latestData(r), r), sortValue: c.sortValue ? (r: ConfigRecord) => c.sortValue!(latestData(r)) : undefined })),
-      { key: 'status', label: 'Publishing', render: r => <EnvBadges r={r} compact /> },
+      { key: 'status', label: 'Publishing', render: r => <EnvBadges r={r} /> },
       { key: 'updated', label: 'Last change', sortable: true, sortValue: lastChange, render: r => <span className="nowrap">{fmtDateTime(lastChange(r))}</span> }
     ];
     return (

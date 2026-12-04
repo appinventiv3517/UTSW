@@ -469,8 +469,6 @@ select.input:disabled{cursor:not-allowed}
 .stat .ms{color:var(--blue)}
 .stat b{font-size:var(--t20); color:var(--ink); margin-right:var(--s1); font-variant-numeric:tabular-nums}
 .badges{display:inline-flex; flex-wrap:wrap; gap:var(--s1)}
-.env-stack{display:inline-flex; flex-direction:column; align-items:flex-start; gap:2px}
-.env-next{font-size:var(--t12); line-height:1.35; color:var(--ink-2); white-space:nowrap}
 .ph-badges{display:flex; flex-wrap:wrap; gap:var(--s1)}
 .row-link{display:inline-flex; align-items:center; gap:var(--s2); font-weight:600; color:var(--blue); text-decoration:none}
 .row-link:hover span{text-decoration:underline}
