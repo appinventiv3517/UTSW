@@ -87,7 +87,7 @@ async function main() {
   /* 3. Cleanup: space-between rows, right alignment, auto-size text, text styles, table columns */
   figma.notify('Tidying the frames…', { timeout: 2000 });
   const t = await tidyScreens(hpage.children.filter(c => c.type === 'FRAME' && SCREENS.some(([n]) => n === c.name)), COLS);
-  return 'Rebuilt the Admin shell and ' + SCREENS.length + ' Home Screen frames, then tidied them (' + t.between + ' rows set to Space between, ' + t.textAuto + ' text layers auto-sized, ' + t.styled + ' text runs linked to styles, ' + t.tables + ' table rows aligned).';
+  return 'Rebuilt the Admin shell and ' + SCREENS.length + ' Home Screen frames, then tidied them (' + t.lines + ' divider shadows turned into borders, ' + t.between + ' rows set to Space between, ' + t.textAuto + ' text layers auto-sized, ' + t.styled + ' text runs linked to styles, ' + t.tables + ' table rows aligned).';
 }
 main().then(m => figma.closePlugin(m), e => figma.closePlugin('Rebuild failed: ' + (e && e.message || e)));
 `);

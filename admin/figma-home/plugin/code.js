@@ -17,8 +17,31 @@ async function tidyScreens(screens, COLS) {
     styles.push({ id: s.id, fs: s.fontSize, style: s.fontName.style, family: s.fontName.family, lh: lhPx(s.lineHeight, s.fontSize) });
     await figma.loadFontAsync(s.fontName); loaded.add(s.fontName.family + '|' + s.fontName.style);
   }
-  const n = { between: 0, rightAligned: 0, textAuto: 0, styled: 0, tables: 0 };
+  const n = { between: 0, rightAligned: 0, textAuto: 0, styled: 0, tables: 0, lines: 0 };
+  /* 0. Hairlines: the portal draws row dividers as 1 px shadows (box-shadow 0 ±1px 0). On a frame with no fill, Figma
+     draws such a shadow around every letter inside it, which reads as blurred text. They become real 1 px borders.
+     The glass badge on campaign banners gets its translucent white fill back, so its shadow falls behind it. */
+  const STROKE_VARS = { '#d5dde5': 'VariableID:104:15', '#7a8690': 'VariableID:104:16', '#004278': 'VariableID:104:3', '#b0003a': 'VariableID:104:17' };
+  const hex = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+  const noFill = f => !f.fills.some(p => p.visible !== false && (p.opacity === undefined ? 1 : p.opacity) > 0);
+  async function lineShadows(f) {
+    if (!f.effects.length || !noFill(f)) return;
+    if (f.name === 'cp-core') { f.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 }, opacity: 0.18 }]; n.lines++; return; }
+    const isLine = e => (e.type === 'INNER_SHADOW' || e.type === 'DROP_SHADOW') && e.radius === 0 && !e.spread && e.offset.x === 0 && e.offset.y !== 0;
+    const lines = f.effects.filter(isLine);
+    if (!lines.length || f.strokes.length) return;
+    const e = lines[0], w = Math.abs(e.offset.y), top = (e.type === 'INNER_SHADOW') === (e.offset.y > 0);
+    let paint = { type: 'SOLID', color: { r: e.color.r, g: e.color.g, b: e.color.b }, opacity: e.color.a };
+    const vid = STROKE_VARS[hex(e.color)];
+    if (vid && e.color.a === 1) { const v = await figma.variables.getVariableByIdAsync(vid); if (v) paint = figma.variables.setBoundVariableForPaint(paint, 'color', v); }
+    f.strokes = [paint];
+    f.strokeAlign = e.type === 'INNER_SHADOW' ? 'INSIDE' : 'OUTSIDE';
+    f.strokeTopWeight = top ? w : 0; f.strokeBottomWeight = top ? 0 : w; f.strokeLeftWeight = 0; f.strokeRightWeight = 0;
+    f.effects = f.effects.filter(x => !isLine(x));
+    n.lines++;
+  }
   for (const s of screens) {
+    for (const f of s.findAllWithCriteria({ types: ['FRAME'] })) await lineShadows(f);
     /* 1. Title left, actions right: Space between instead of a fixed gap. 2. Pushed right by padding: right-aligned */
     for (const f of s.findAllWithCriteria({ types: ['FRAME'] }).filter(f => f.layoutMode === 'HORIZONTAL')) {
       if (f.primaryAxisAlignItems !== 'MIN' || f.layoutSizingHorizontal === 'HUG') continue;
@@ -267,6 +290,6 @@ async function main() {
   /* 3. Cleanup: space-between rows, right alignment, auto-size text, text styles, table columns */
   figma.notify('Tidying the frames…', { timeout: 2000 });
   const t = await tidyScreens(hpage.children.filter(c => c.type === 'FRAME' && SCREENS.some(([n]) => n === c.name)), COLS);
-  return 'Rebuilt the Admin shell and ' + SCREENS.length + ' Home Screen frames, then tidied them (' + t.between + ' rows set to Space between, ' + t.textAuto + ' text layers auto-sized, ' + t.styled + ' text runs linked to styles, ' + t.tables + ' table rows aligned).';
+  return 'Rebuilt the Admin shell and ' + SCREENS.length + ' Home Screen frames, then tidied them (' + t.lines + ' divider shadows turned into borders, ' + t.between + ' rows set to Space between, ' + t.textAuto + ' text layers auto-sized, ' + t.styled + ' text runs linked to styles, ' + t.tables + ' table rows aligned).';
 }
 main().then(m => figma.closePlugin(m), e => figma.closePlugin('Rebuild failed: ' + (e && e.message || e)));
