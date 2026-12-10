@@ -335,11 +335,11 @@ mark{background:var(--c-pastel);color:inherit;border-radius:2px}
 .wf-here .row-btns{margin-top:var(--sp-12);align-items:center}
 /* Favorites: Clinicians / Locations */
 .fav-seg{background:var(--c-surface);box-shadow:0 0 0 1px var(--c-border)}
-.segm.fav-seg>label>span{display:flex;align-items:center;justify-content:center;gap:var(--sp-4)}
-.fav-seg .seg-n{margin:0;min-width:20px;height:20px;padding-inline:6px;border-radius:var(--r-full);background:var(--c-tint);color:var(--c-blue);font-size:var(--fs-12);line-height:20px;display:inline-grid;place-items:center}
-.fav-seg input:checked+span .seg-n{background:#FFFFFF;color:#004278}
+.segm.fav-seg>label>span,.segm.loc-seg>label>span{display:flex;align-items:center;justify-content:center;gap:var(--sp-4)}
+:is(.fav-seg,.loc-seg) .seg-n{margin:0;min-width:20px;height:20px;padding-inline:6px;border-radius:var(--r-full);background:var(--c-tint);color:var(--c-blue);font-size:var(--fs-12);line-height:20px;display:inline-grid;place-items:center}
+:is(.fav-seg,.loc-seg) input:checked+span .seg-n{background:#FFFFFF;color:#004278}
 .wf-go .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4)}
-.fav-seg .seg-n{font-weight:700;font-variant-numeric:tabular-nums;margin-inline-start:var(--sp-4)}
+:is(.fav-seg,.loc-seg) .seg-n{font-weight:700;font-variant-numeric:tabular-nums;margin-inline-start:var(--sp-4)}
 .fav-loc{color:var(--c-blue);flex:none}
 .fav-loc[aria-pressed="true"]{color:var(--c-magenta)}
 .row-wrap .fav-loc{color:var(--c-blue)}
@@ -1494,12 +1494,16 @@ const CITIES=[["Dallas",0,0],["Richardson",2,12],["Plano",4,18],["Frisco",-2,26]
 const GPS={label:"Your location",sub:"Oak Lawn, Dallas",x:1,y:-1};
 const nearTxt=()=>S.loc?(S.loc.kind==="gps"?"near you":`near ${S.loc.label}`):"";
 const LOCS={
- L1:{n:"Lakeview Primary Care",a:"4100 Sample Parkway, Suite 200, Dallas, TX",ph:"214-555-0130",x:1,y:1,city:"Dallas"},
- L2:{n:"Northgate Heart and Skin Clinic",a:"2200 Example Road, Floor 3, Dallas, TX",ph:"214-555-0144",x:3,y:5,city:"Dallas"},
- L3:{n:"Riverside Sports Medicine",a:"900 Placeholder Avenue, Frisco, TX",ph:"214-555-0152",x:-2,y:25,city:"Frisco"},
- L4:{n:"Westbrook Specialty Center",a:"1500 Demo Boulevard, Fort Worth, TX",ph:"817-555-0166",x:-30,y:-3,city:"Fort Worth"},
- L5:{n:"Cedar Hill Family Clinic",a:"300 Sample Lane, Richardson, TX",ph:"972-555-0178",x:2,y:13,city:"Richardson"},
- L6:{n:"Lakeview University Hospital",a:"5000 Sample Parkway, Dallas, TX",ph:"214-555-0100",x:1.5,y:2,city:"Dallas"}
+ L1:{n:"Lakeview Primary Care",a:"4100 Sample Parkway, Suite 200, Dallas, TX",ph:"214-555-0130",x:1,y:1,city:"Dallas",t:"c"},
+ L2:{n:"Northgate Heart and Skin Clinic",a:"2200 Example Road, Floor 3, Dallas, TX",ph:"214-555-0144",x:3,y:5,city:"Dallas",t:"c"},
+ L3:{n:"Riverside Sports Medicine",a:"900 Placeholder Avenue, Frisco, TX",ph:"214-555-0152",x:-2,y:25,city:"Frisco",t:"c"},
+ L4:{n:"Westbrook Specialty Center",a:"1500 Demo Boulevard, Fort Worth, TX",ph:"817-555-0166",x:-30,y:-3,city:"Fort Worth",t:"b"},
+ L5:{n:"Cedar Hill Family Clinic",a:"300 Sample Lane, Richardson, TX",ph:"972-555-0178",x:2,y:13,city:"Richardson",t:"c"},
+ L6:{n:"Lakeview University Hospital",a:"5000 Sample Parkway, Dallas, TX",ph:"214-555-0100",x:1.5,y:2,city:"Dallas",t:"h"},
+ L7:{n:"Lakeview Pavilion",a:"5100 Sample Parkway, Dallas, TX",ph:"214-555-0110",x:1.6,y:2.2,city:"Dallas",t:"b"},
+ L8:{n:"Northgate Medical Center",a:"2400 Example Road, Dallas, TX",ph:"214-555-0190",x:3.2,y:5.3,city:"Dallas",t:"h"},
+ L9:{n:"Riverside Children’s Hospital",a:"950 Placeholder Avenue, Frisco, TX",ph:"214-555-0195",x:-1.8,y:25.4,city:"Frisco",t:"h"},
+ L10:{n:"Northgate Outpatient Building",a:"2300 Example Road, Dallas, TX",ph:"214-555-0148",x:3.1,y:5.1,city:"Dallas",t:"b"}
 };
 Object.entries(LOCS).forEach(([k,l])=>l.id=k);
 const HOSPS=["Lakeview University Hospital","Northgate Medical Center","Riverside Children’s Hospital"];
@@ -1742,7 +1746,7 @@ const MODS={
 };
 const S={
   alerts:1,fw:390,ts:1,rm:osRM.matches,playing:!osRM.matches,
-  tab:"home",stacks:{home:[{v:"home"}],find:[{v:"find"}],saved:[{v:"saved"}],mychart:[{v:"mychart"}]},wf:"none",favSeg:"providers",
+  tab:"home",stacks:{home:[{v:"home"}],find:[{v:"find"}],saved:[{v:"saved"}],mychart:[{v:"mychart"}]},wf:"none",favSeg:"providers",locSeg:"c",
   perm:"ask",osAnswer:null,loc:null,data:"live",
   q:"",pq:null,filters:blankFilters(),sort:"relevance",loading:false,
   saved:store.get("saved",[]),savedLocs:store.get("saved-locs",[]),recent:store.get("recent",[]),
@@ -2283,7 +2287,7 @@ function viewSaved(){
 function locFavBtn(l){const on=isLocSaved(l.id);
   return `<button class="icon-btn fav-loc" data-action="fav-loc" data-id="${l.id}" aria-pressed="${on}" aria-label="${on?`Remove ${esc(l.n)} from saved`:`Save ${esc(l.n)}`}">${on?heart(24):ic("favorite")}</button>`}
 function locRow(l,act){const d=locDist(l);
-  return `<div class="row-wrap" data-loc="${l.id}"><button class="row" ${act||`data-action="push" data-v="wayfinding" data-to="${l.id}"`}>${well(/Hospital/.test(l.n)?"local_hospital":"location_on")}<span class="rt"><b>${esc(l.n)}</b><span>${esc(l.a)}${d!=null?` · ${fmtMi(d)}`:""}</span></span></button>${locFavBtn(l)}</div>`}
+  return `<div class="row-wrap" data-loc="${l.id}"><button class="row" ${act||`data-action="push" data-v="wayfinding" data-to="${l.id}"`}>${well(locGlyph(l))}<span class="rt"><b>${esc(l.n)}</b><span>${esc(l.a)}${d!=null?` · ${fmtMi(d)}`:""}</span></span></button>${locFavBtn(l)}</div>`}
 /* Wayfinding: an in-app page (push), reached from the Wayfinding quick link, the contextual card on Home, Locations, saved locations, and the menu.
    Works for any visitor: no appointment or MyChart account needed. Indoor routes hand off to the wayfinding clinician (simulated). */
 const WF_DEST=[["local_parking","Parking"],["door_front","Main entrance"],["local_pharmacy","Pharmacy"],["restaurant","Cafeteria"],["wc","Restrooms"],["elevator","Elevators"]];
@@ -2328,9 +2332,13 @@ function viewWayfinding(){
 const roomGlyph=id=>({"lv2-lab":"science","lv1-img":"medical_information","lv7-heart":"cardiology","lv2-pc":"stethoscope"}[id]||"accessibility_new");
 /* Where are you going? – every room, by floor, in a sheet; each starts directions in the app */
 function openWhere(){openSheet("where","Where are you going?",`<div class="stack">${GEO.plans.map(pl=>`<h3 class="lbl-h">Floor ${PLAN_META[pl].floor}</h3><div class="card list">${roomsOn(pl).filter(r=>r.kind!=="other"&&r.kind!=="core").map(r=>`<button class="row" data-action="geo-nav" data-room="${r.id}">${well(r.ic||roomGlyph(r.id))}<span class="rt"><b>${r.name}${r.suite?`, Suite ${r.suite}`:""}</b><span>${whereL(r)}</span></span>${ic("directions",20)}</button>`).join("")}</div>`).join("")}</div>`,null,true)}
+/* Locations: three tabs by kind of place */
+const LOC_TABS=[["c","Clinics"],["b","Buildings"],["h","Hospitals"]];
+const locGlyph=l=>l.t==="h"?"local_hospital":l.t==="b"?"apartment":"location_on";
 function viewLocations(){
-  const ls=Object.values(LOCS).sort((a,b)=>(locDist(a)??0)-(locDist(b)??0));
-  return `<div class="res-body"><p class="fine" style="margin:0">Tap a location for directions. Tap the heart to keep it in Favorites.</p>
+  const k=S.locSeg||"c",all=Object.values(LOCS),ls=all.filter(l=>l.t===k).sort((a,b)=>(locDist(a)??0)-(locDist(b)??0));
+  return `<div class="res-body"><div class="segm loc-seg" role="radiogroup" aria-label="Kind of location">${LOC_TABS.map(([v,l])=>`<label><input type="radio" name="locseg" value="${v}" ${k===v?"checked":""}><span>${l} <b class="seg-n">${all.filter(x=>x.t===v).length}</b></span></label>`).join("")}</div>
+   <p class="fine" style="margin:0">Tap a location for directions. Tap the heart to keep it in Favorites.</p>
    <div class="card list">${ls.map(l=>locRow(l)).join("")}</div>
    <p class="fine">Sample locations. Location search by specialty and type is outside this prototype.</p></div>`;
 }
@@ -3975,6 +3983,8 @@ $("#drawer-body").addEventListener("change",e=>{if(e.target.name==="theme")setTh
     S.compSeen=false;
     if(wfCtx()==="facility"){closeDrawer(true);setTimeout(()=>{if(top().v!=="home")switchTab("home",true);else openCompanion()},rm()?0:480)}
     else toast("3D companion is on. It opens when you arrive at a UTSW facility.")}});
+view.addEventListener("change",e=>{if(e.target.name!=="locseg")return;S.locSeg=e.target.value;rerenderKeep(true);$(`#view input[name="locseg"][value="${S.locSeg}"]`)?.focus();
+  const n=Object.values(LOCS).filter(l=>l.t===S.locSeg).length;sayPolite(`${LOC_TABS.find(x=>x[0]===S.locSeg)[1]}, ${n}`)});
 view.addEventListener("change",e=>{if(e.target.name!=="favseg")return;S.favSeg=e.target.value;rerenderKeep(true);$(`#view input[name="favseg"][value="${S.favSeg}"]`)?.focus();
   sayPolite(S.favSeg==="locations"?`Saved locations, ${S.savedLocs.length}`:`Saved clinicians, ${S.saved.length}`)});
 $("#search-back").innerHTML=ico("arrow_back");syncSearchFilters();
