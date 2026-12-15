@@ -24,11 +24,10 @@ export interface LayoutModule { id: string; on: boolean }
 export interface LayoutData { head: string[]; modules: LayoutModule[] }
 
 export interface User { id: string; first: string; last: string; email: string; role: Role; status: 'active' | 'invited' | 'deactivated'; created: string; lastSignIn: string | null }
-export interface NoteVersion { version: number; data: Data; at: string; by: string; comment: string }
 export interface Notification {
   id: string; title: string; description: string; sendTo: string; timing: 'now' | 'scheduled'; scheduledAt: string; image: string; imageAlt: string; videoUrl: string;
   destination: Destination; status: 'draft' | 'scheduled' | 'sent' | 'cancelled'; createdBy: string; createdAt: string; updatedAt: string; sentAt: string | null;
-  stats: { delivered: number; opened: number; actions: number } | null; versions?: NoteVersion[];
+  stats: { delivered: number; opened: number; actions: number } | null;
 }
 export interface WayVersion { version: number; fileName: string; sizeKb: number; by: string; at: string; status: string; buildings: number; floors: number; destinations: number; comment: string; warnings: number }
 export interface WayHistory { at: string; by: string; action: string; version: number; environment: string; comment: string }

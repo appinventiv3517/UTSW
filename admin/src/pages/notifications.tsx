@@ -9,17 +9,17 @@ import { Router } from '../app/router';
 import { Session } from '../app/session';
 import { can } from '../app/permissions';
 import { useLoad } from '../app/useLoad';
-import { NOTE_STATUS, NotificationService, UserService } from '../services/services';
+import { NOTE_STATUS, NotificationService } from '../services/services';
 import { ART } from '../mock/seed';
 import { Badge, Btn, ErrorState, Icon, LoadingState } from '../ui/kit';
 import { DataTable } from '../ui/DataTable';
-import { Form, validateData, describeData, segmentName, segmentOptions, type FormSection, type Errors } from '../ui/forms';
-import { ChangeList, useLeaveGuard } from '../ui/Lifecycle';
+import { Form, validateData, segmentName, segmentOptions, type FormSection, type Errors } from '../ui/forms';
+import { useLeaveGuard } from '../ui/Lifecycle';
 import { PreviewCard, appContent, layoutFor } from '../ui/preview';
-import { confirmDialog, openModal, ModalFrame, toast } from '../ui/overlays';
+import { confirmDialog, toast } from '../ui/overlays';
 import { fieldsOf, focusSoon, keepErrors } from './collection';
 import { clone, fmtDate, fmtDateTime, fmtLocal, nowLocal, same } from '../app/util';
-import type { Data, Notification, NoteVersion } from '../app/types';
+import type { Data, Notification } from '../app/types';
 
 const NOTE_BADGE = { draft: 'draft', scheduled: 'demo', sent: 'live', cancelled: 'hidden' };
 const NoteBadge = ({ s }: { s: Notification['status'] }) => <Badge kind={NOTE_BADGE[s]} text={NOTE_STATUS[s]} />;
@@ -114,7 +114,7 @@ function NoteBody({ n, isNew }: { n: Notification | null; isNew: boolean }) {
         confirmLabel: n.timing === 'now' ? 'Send now' : 'Schedule', comment: { label: 'Comment', hint: 'Optional' } });
       if (c.ok) run(k, () => NotificationService.schedule(n.id, c.comment), r => r.status === 'sent' ? 'Sent (simulated).' : `Scheduled for ${fmtLocal(r.scheduledAt)}.`);
     }
-    if (k === 'cancel') { const c = await confirmDialog({ title: 'Cancel this notification?', body: <p>It won’t be sent. You can duplicate it later to send a new version.</p>, confirmLabel: 'Cancel notification', variant: 'danger', cancelLabel: 'Keep it', comment: { label: 'Reason', required: true } }); if (c.ok) run(k, () => NotificationService.cancel(n.id, c.comment), 'Notification cancelled.'); }
+    if (k === 'cancel') { const c = await confirmDialog({ title: 'Cancel this notification?', body: <p>It won’t be sent. You can duplicate it later to send it again.</p>, confirmLabel: 'Cancel notification', variant: 'danger', cancelLabel: 'Keep it', comment: { label: 'Reason', required: true } }); if (c.ok) run(k, () => NotificationService.cancel(n.id, c.comment), 'Notification cancelled.'); }
     if (k === 'dup') run(k, () => NotificationService.duplicate(n.id), 'Duplicated as a new draft.', r => `notifications-${r.id}`);
     if (k === 'del') { const c = await confirmDialog({ title: 'Delete this notification?', body: <p>“{n.title}” is deleted for good. The audit log keeps a record.</p>, confirmLabel: 'Delete', variant: 'danger' }); if (c.ok) run(k, () => NotificationService.remove(n.id) as unknown as Promise<Notification>, 'Notification deleted.', 'notifications'); }
   };
@@ -145,54 +145,13 @@ function NoteBody({ n, isNew }: { n: Notification | null; isNew: boolean }) {
       </div></div></section>}
       <div className="ed-grid">
         <section className="card" aria-labelledby="form-h"><div className="card-head"><h2 id="form-h">Notification</h2>{!editable && <div className="card-actions"><Badge kind="fixed" text="Locked" /></div>}</div>
-          {!editable && n && <p className="note-line in-card"><Icon name="lock" size={20} /><span>{may('draft') ? `${NOTE_STATUS[n.status]} notifications can’t be edited. Duplicate it to send a new version.` : 'Your role can view notifications only.'}</span></p>}
+          {!editable && n && <p className="note-line in-card"><Icon name="lock" size={20} /><span>{may('draft') ? `${NOTE_STATUS[n.status]} notifications can’t be edited. Duplicate it to send it again.` : 'Your role can view notifications only.'}</span></p>}
           <form className="card-body form" id="ne-form" noValidate onSubmit={e => e.preventDefault()}><Form sections={secs} data={working} errors={errors} prefix="f" onChange={set} /></form></section>
         <PreviewCard id="ne-pv" title="Mobile preview of the notification" sources={[['working', 'Lock screen', <Badge kind="draft" text="Push notification" />]]}
           payload={() => ({ screen: 'push', layout: layoutFor('guest'), content: { ...appContent(), push: { title: working.title, body: working.description, art: working.image !== 'none' ? ART[working.image as keyof typeof ART] : null, delivery: 'push+inbox',
             when: working.timing === 'scheduled' && working.scheduledAt ? fmtLocal(working.scheduledAt).replace(/, \d{4},.*$/, '') : 'Thursday, Oct. 30' } }, label: 'notification preview' })} />
       </div>
-      {n && <Versions n={n} reload={reload} />}
     </div>
-  );
-}
-
-function Versions({ n, reload }: { n: Notification; reload: (msg: string, go?: string | null) => void }) {
-  const canD = can(Session.role(), 'notifications', 'draft');
-  const [busy, setBusy] = useState<number | null>(null);
-  const versions = n.versions || [];
-  const view = (v: NoteVersion) => {
-    const cur = versions[versions.length - 1];
-    openModal({ wide: true, render: ({ close }) => (
-      <ModalFrame title={`Version ${v.version}`} close={close} actions={<Btn label="Close" variant="text" data-close="" onClick={close} />}>
-        <dl className="facts cols"><dt>Saved</dt><dd>{fmtDateTime(v.at)} by {UserService.name(v.by)}</dd><dt>Title</dt><dd>{v.data.title}</dd><dt>Description</dt><dd>{v.data.description}</dd>
-          <dt>Send</dt><dd>{v.data.timing === 'now' ? 'Instant' : fmtLocal(v.data.scheduledAt)}</dd><dt>Audience</dt><dd>{segmentName(v.data.sendTo)}</dd></dl>
-        <h3 className="sub-h">{v === cur ? 'This is the current version' : `Compared with the current version (v${cur.version})`}</h3>{v === cur ? null : <ChangeList items={describeData(cur.data, v.data, noteFields)} />}
-      </ModalFrame>) });
-  };
-  const restore = async (ver: number) => {
-    const asDraft = n.status === 'draft';
-    const c = await confirmDialog({ title: asDraft ? `Restore version ${ver}?` : `Use version ${ver} as a new draft?`,
-      body: <p>{asDraft ? `The draft goes back to the message and delivery settings of version ${ver}. That becomes version ${versions.length + 1}; nothing is lost.` : `“${n.title}” is ${NOTE_STATUS[n.status].toLowerCase()} and can’t change, so version ${ver} comes back as a new draft you can edit and schedule.`}</p>,
-      confirmLabel: asDraft ? 'Restore' : 'Create draft' });
-    if (!c.ok) return;
-    setBusy(ver);
-    try { const r = await NotificationService.restore(n.id, ver); reload(asDraft ? `Version ${ver} restored.` : 'New draft created from that version.', asDraft ? null : `notifications-${r.id}`); }
-    catch (err) { setBusy(null); toast((err as Error).message, { kind: 'error', ms: 8000 }); }
-  };
-  return (
-    <section className="card" aria-labelledby="nv-h"><div className="card-head"><h2 id="nv-h" tabIndex={-1}>Versions</h2></div><div className="card-body" id="ne-ver">
-      <DataTable<NoteVersion> id="nv" caption="Notification versions" noun="version" rows={versions} defaultSort={{ key: 'v', dir: 'desc' }} rowKey={v => String(v.version)}
-        searchText={v => `v${v.version} ${v.comment} ${UserService.name(v.by)}`} empty={{ icon: 'history', title: 'No versions yet' }}
-        columns={[
-          { key: 'v', label: 'Version', sortable: true, sortValue: v => v.version, render: v => <><span className="ord-chip">v{v.version}</span>{v.version === versions.length && <> <span className="muted small">Current</span></>}</>, cls: 'ord' },
-          { key: 'at', label: 'Saved', sortable: true, render: v => <span className="nowrap">{fmtDateTime(v.at)}</span> },
-          { key: 'by', label: 'By', render: v => UserService.name(v.by) },
-          { key: 'comment', label: 'Comment', render: v => v.comment || '', cls: 'wrap' },
-          { key: 'acts', label: 'Actions', hideLabel: true, render: v => <span className="row-acts">
-            <Btn label="View" icon="visibility" variant="text" size="sm" data-nview={v.version} aria-label={`View version ${v.version}`} onClick={() => view(v)} />
-            {canD && v.version !== versions.length && <Btn label={n.status === 'draft' ? 'Restore' : 'Use as new draft'} icon={n.status === 'draft' ? 'history' : 'content_copy'} variant="text" size="sm" data-nrestore={v.version}
-              aria-label={`${n.status === 'draft' ? 'Restore' : 'Use as a new draft:'} version ${v.version}`} busy={busy === v.version} busyLabel="Restoring" onClick={() => restore(v.version)} />}</span> }]} />
-    </div></section>
   );
 }
 

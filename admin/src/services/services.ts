@@ -247,35 +247,13 @@ export const UserService = {
 
 /* ---------- Notifications: draft → scheduled or sent; cancel while scheduled ---------- */
 export const NOTE_STATUS: Record<Notification['status'], string> = { draft: 'Draft', scheduled: 'Scheduled', sent: 'Sent', cancelled: 'Cancelled' };
-/* Each save of a notification keeps a version (its message and delivery fields) */
-const NOTE_KEYS = ['title', 'description', 'image', 'imageAlt', 'videoUrl', 'destination', 'sendTo', 'timing', 'scheduledAt'];
-const noteSnap = (n: Notification): Data => Object.fromEntries(NOTE_KEYS.map(k => [k, clone((n as unknown as Data)[k])]));
-const noteVersions = (n: Notification) => { if (!n.versions) n.versions = [{ version: 1, data: noteSnap(n), at: n.createdAt, by: n.createdBy, comment: 'Created' }]; return n.versions; };
 export const NotificationService = {
-  list: () => mockCall('notifications', () => { DB.db.notifications.forEach(noteVersions); return DB.db.notifications; }),
-  get: (id: string) => mockCall('notifications', () => { const n = DB.db.notifications.find(x => x.id === id); if (!n) throw new ServiceError('That notification no longer exists.'); noteVersions(n); return n; }),
-  restore: (id: string, version: number) => mockCall('notifications', () => {
-    needs('notifications', 'draft');
-    const n = DB.db.notifications.find(x => x.id === id) as Notification, ver = noteVersions(n).find(v => v.version === version);
-    if (!ver) throw new ServiceError(`Version ${version} doesn’t exist.`);
-    if (n.status === 'draft') {
-      Object.assign(n, clone(ver.data), { updatedAt: nowIso() });
-      noteVersions(n).push({ version: noteVersions(n).length + 1, data: noteSnap(n), at: nowIso(), by: actor(), comment: `Restored v${version}` });
-      audit('Notification restored', n.title, { targetId: id, targetType: 'notification', comment: `Version ${version}` });
-      return n;
-    }
-    /* Sent, scheduled or cancelled: the old version comes back as a new draft */
-    const c: Notification = { ...clone(n), ...clone(ver.data), id: uid('n'), title: `${ver.data.title} (copy)`, status: 'draft', createdBy: actor(), createdAt: nowIso(), updatedAt: nowIso(), sentAt: null, stats: null };
-    c.versions = [{ version: 1, data: noteSnap(c), at: nowIso(), by: actor(), comment: `From v${version} of “${n.title}”` }];
-    DB.db.notifications.unshift(c);
-    audit('Notification duplicated', c.title, { targetId: c.id, targetType: 'notification', comment: `From version ${version}` });
-    return c;
-  }),
+  list: () => mockCall('notifications', () => DB.db.notifications),
+  get: (id: string) => mockCall('notifications', () => { const n = DB.db.notifications.find(x => x.id === id); if (!n) throw new ServiceError('That notification no longer exists.'); return n; }),
   save: (id: string | null, data: Data) => mockCall('notifications', () => {
     needs('notifications', 'draft');
     if (!id) {
       const n = { ...clone(data), id: uid('n'), status: 'draft', createdBy: actor(), createdAt: nowIso(), updatedAt: nowIso(), sentAt: null, stats: null } as Notification;
-      n.versions = [{ version: 1, data: noteSnap(n), at: nowIso(), by: actor(), comment: 'Created' }];
       DB.db.notifications.unshift(n as Notification);
       audit('Notification created', n.title, { targetId: n.id, targetType: 'notification', after: data });
       return n;
@@ -284,7 +262,6 @@ export const NotificationService = {
     if (n.status !== 'draft') throw new ServiceError(`${NOTE_STATUS[n.status]} notifications can’t be edited. Duplicate it instead.`);
     const before = clone(n);
     Object.assign(n, clone(data), { status: 'draft', updatedAt: nowIso() });
-    noteVersions(n).push({ version: noteVersions(n).length + 1, data: noteSnap(n), at: nowIso(), by: actor(), comment: 'Edited' });
     audit('Notification edited', n.title, { targetId: id, targetType: 'notification', before, after: data });
     return n;
   }),
@@ -310,7 +287,6 @@ export const NotificationService = {
     needs('notifications', 'draft');
     const src = DB.db.notifications.find(x => x.id === id) as Notification;
     const n: Notification = { ...clone(src), id: uid('n'), title: `${src.title} (copy)`, status: 'draft', createdBy: actor(), createdAt: nowIso(), updatedAt: nowIso(), sentAt: null, stats: null };
-    n.versions = [{ version: 1, data: noteSnap(n), at: nowIso(), by: actor(), comment: `Duplicated from “${src.title}”` }];
     DB.db.notifications.unshift(n);
     audit('Notification duplicated', n.title, { targetId: n.id, targetType: 'notification' });
     return n;
