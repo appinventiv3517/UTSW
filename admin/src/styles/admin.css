@@ -249,7 +249,8 @@ select.input:disabled{cursor:not-allowed}
 .tbl-search .ms{position:absolute; left:var(--s3); top:50%; transform:translateY(-50%); color:var(--ink-2)}
 .tbl-search .input{padding-left:40px; min-height:40px}
 .tbl-count{margin-left:auto; font-size:var(--t14); color:var(--ink-2); white-space:nowrap}
-.tbl-wrap{overflow-x:auto; border-radius:var(--r-md); box-shadow:0 0 0 1px var(--line)}
+/* position: keeps the visually hidden header text (.vh, absolute) inside the scroller, so it can't widen the page */
+.tbl-wrap{position:relative; overflow-x:auto; border-radius:var(--r-md); box-shadow:0 0 0 1px var(--line)}
 .tbl{width:100%; border-collapse:collapse; font-size:var(--a-dense)}
 .tbl .num,.tbl .nowrap,.tbl .sched,.tbl-count,.pg-info{font-variant-numeric:tabular-nums}
 .tbl tbody th[scope="row"]{min-width:180px}
@@ -1005,6 +1006,12 @@ label.btn:has(+ input:focus-visible){box-shadow:var(--focus)}
 .mod-row > .mod-ctl{align-self:start; margin-top:-2px}
 .mod-row > .badge{align-self:start; margin-top:var(--s1)}
 @container edit (min-width: 560px){ .mod-row > .badge{margin-top:8px} }
+/* Menu items have up to five controls: on narrow screens they get a line of their own under the name */
+.dr-sec{container:menu / inline-size}
+@container menu (max-width: 460px){
+  .mod-row.menu-row:not(.ro){grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"ic txt badge" "ctl ctl ctl"; padding-left:var(--s4)}
+  .menu-row > .mod-pos{display:none}
+}
 .mod-txt{gap:2px}
 .mod-now{display:flex; align-items:baseline; gap:var(--s2); min-width:0; max-width:100%; margin-top:var(--s2); padding:6px var(--s3); border-radius:var(--r-sm); background:var(--bg); font-size:var(--t12); color:var(--ink-2); justify-self:start}
 .mod-now b{flex:none; color:var(--blue); font-weight:700}

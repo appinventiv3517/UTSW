@@ -188,7 +188,7 @@ function DrawerEditor({ working, set, ro }: EditorProps) {
     <>{secs.map((s, si) => (
       <section key={s.id} className="dr-sec" aria-labelledby={`ds-${s.id}`}><h3 className="sub-h" id={`ds-${s.id}`} tabIndex={-1}>{s.label || 'Legal and settings'}{s.id === 'social' ? <> <span className="muted">(brand icons)</span></> : s.style === 'chips' && <> <span className="muted">(chips)</span></>}</h3>
         <ol className="mod-list">{s.items.map((it, i) => (
-          <li key={it.id} className={cx('mod-row', !it.visible && 'is-off')} data-s={si} data-i={i}>
+          <li key={it.id} className={cx('mod-row menu-row', !it.visible && 'is-off')} data-s={si} data-i={i}>
             <span className="mod-pos" aria-hidden="true">{i + 1}</span><span className="mod-ic"><Icon name={it.icon} size={20} /></span>
             <span className="mod-txt"><span className="mod-t">{it.label}<span className="vh">, position {i + 1} of {s.items.length}</span></span><span className="mod-d">{destLabel(it.destination)}{FIXED_DRAWER.includes(it.id) ? ' · Fixed by the app' : ''}</span></span>
             <Badge kind={it.visible ? 'visible' : 'hidden'} />

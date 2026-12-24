@@ -44,9 +44,10 @@ function needs(area: Area, level: Level): void {
   const role = DB.session && DB.session.role;
   if (!role || !can(role, area, level)) throw new ServiceError('Your role does not allow this action.');
 }
-interface AuditOpts { targetId?: string | null; targetType?: string | null; environment?: string | null; version?: number | null; comment?: string; before?: unknown; after?: unknown }
-export function audit(action: string, target: string, { targetId = null, targetType = null, environment = null, version = null, comment = '', before = null, after = null }: AuditOpts = {}): void {
-  DB.db.audit.push({ id: uid('au'), at: nowIso(), by: actor(), action, target, targetId, targetType, environment, version, comment, before: before && clone(before), after: after && clone(after) });
+/* by: who did it, when nobody is signed in yet (sign-in and password reset); otherwise the signed-in person */
+interface AuditOpts { by?: string; targetId?: string | null; targetType?: string | null; environment?: string | null; version?: number | null; comment?: string; before?: unknown; after?: unknown }
+export function audit(action: string, target: string, { by = actor(), targetId = null, targetType = null, environment = null, version = null, comment = '', before = null, after = null }: AuditOpts = {}): void {
+  DB.db.audit.push({ id: uid('au'), at: nowIso(), by, action, target, targetId, targetType, environment, version, comment, before: before && clone(before), after: after && clone(after) });
 }
 
 /* ---------- Config schema (HANDOVER §6.3) ----------
@@ -464,7 +465,7 @@ export const AuthService = {
     return mockCall('sign-in', () => {
       if (!ok || !u) throw new ServiceError('Invalid credentials. Please try again.');
       u.lastSignIn = nowIso();
-      audit('Signed in', `${u.first} ${u.last}`, { targetId: u.id, targetType: 'user' });
+      audit('Signed in', `${u.first} ${u.last}`, { by: u.id, targetId: u.id, targetType: 'user' });
       return u.id;
     });
   },
@@ -474,7 +475,7 @@ export const AuthService = {
     if (!u || u.status !== 'active') return null;
     const token = newToken();
     authData().resets[token] = { userId: u.id, at: Date.now(), used: false };
-    audit('Password reset requested', `${u.first} ${u.last}`, { targetId: u.id, targetType: 'user' });
+    audit('Password reset requested', `${u.first} ${u.last}`, { by: u.id, targetId: u.id, targetType: 'user' });
     return token;
   }),
   /* 'ok' with the account's email, or 'expired' (unknown, used or older than 30 minutes) */
@@ -491,7 +492,7 @@ export const AuthService = {
       if (!pwOk(pw)) throw new ServiceError('The new password doesn’t meet the requirements.');
       authData().pw[r.userId] = hash; r.used = true;
       const u = DB.db.users.find(x => x.id === r.userId)!;
-      audit('Password reset', `${u.first} ${u.last}`, { targetId: u.id, targetType: 'user' });
+      audit('Password reset', `${u.first} ${u.last}`, { by: u.id, targetId: u.id, targetType: 'user' });
       return true;
     });
   },
