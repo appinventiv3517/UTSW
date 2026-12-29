@@ -107,7 +107,7 @@ export const ConfigService = {
   }),
   remove: (id: string) => mockCall('configuration', () => {
     const r = rec(id); guard(r, 'saveDraft');
-    if (r.production || r.demo) throw new ServiceError('Published items can’t be deleted. Turn the item off and publish instead, so the change is versioned.');
+    if (r.production || r.demo) throw new ServiceError('Published items can’t be deleted. Roll the item back from production first.');
     delete DB.db.records[id];
     audit('Deleted draft', r.name, { targetId: id, targetType: r.type, environment: 'draft', before: r.draft && r.draft.data });
     return { id };
@@ -123,7 +123,7 @@ export const ConfigService = {
   }),
   discardDraft: (id: string) => mockCall('configuration', () => {
     const r = rec(id); guard(r, 'saveDraft');
-    if (!r.demo && !r.production) throw new ServiceError('This has never been published, so there’s no version to go back to. Delete it instead.');
+    if (!r.demo && !r.production) throw new ServiceError('This isn’t on demo or production, so there’s no version to go back to. Delete it instead.');
     const before = r.draft && r.draft.data;
     r.draft = null; r.review = null;
     const d = latestData(r); if (d) r.name = recName(d) || r.name;
@@ -159,7 +159,7 @@ export const ConfigService = {
     if (!r.demo || r.demo === r.production) throw new ServiceError('Deploy to demo and check it there before you publish.');
     if (DB.db.settings.requirePublishComment && !comment) throw new ServiceError('A comment is required to publish (Administrative settings).');
     const before = dataAt(r, 'production');
-    r.production = r.demo;
+    r.production = r.demo; r.offProduction = null;
     logEvent(r, 'Published to production', 'production', r.demo, comment, before, r.versions[r.demo].data);
     return r;
   }),
@@ -170,8 +170,20 @@ export const ConfigService = {
     const before = dataAt(r, 'production');
     const v = r.nextVersion++;
     r.versions[v] = { version: v, data: clone(r.draft.data), updatedBy: actor(), updatedAt: nowIso(), comment: comment || r.draft.comment || 'Published directly' };
-    r.demo = v; r.production = v; r.draft = null; r.review = null;
+    r.demo = v; r.production = v; r.draft = null; r.review = null; r.offProduction = null;
     logEvent(r, 'Published directly to production (skipped demo)', 'production', v, comment, before, r.versions[v].data);
+    return r;
+  }),
+  /* Roll back from production (the Visibility switch on the Home Screen lists): the item leaves production and demo and
+     becomes a draft. An open draft is kept as it is; otherwise the newest version becomes the draft. */
+  unpublish: (id: string, comment?: string) => mockCall('publishing', () => {
+    const r = rec(id); guard(r, 'rollback');
+    if (!r.production) throw new ServiceError('This isn’t in production, so there’s nothing to roll back.');
+    if (DB.db.settings.requirePublishComment && !comment) throw new ServiceError('A comment is required to change production (Administrative settings).');
+    const before = dataAt(r, 'production'), was = r.production;
+    if (!r.draft) r.draft = { data: clone(latestData(r)), updatedBy: actor(), updatedAt: nowIso(), comment: comment || '', baseVersion: was };
+    r.production = null; r.demo = null; r.offProduction = was;
+    logEvent(r, 'Rolled back from production', 'production', was, comment, before, null);
     return r;
   }),
   rollback: (id: string, toVersion: number, comment: string) => mockCall('publishing', () => {
@@ -181,7 +193,7 @@ export const ConfigService = {
     const before = dataAt(r, 'production');
     const v = r.nextVersion++;
     r.versions[v] = { version: v, data: clone(old.data), updatedBy: actor(), updatedAt: nowIso(), comment: `Rollback to v${toVersion}: ${comment}`, rollbackOf: toVersion };
-    r.production = v; r.demo = v;
+    r.production = v; r.demo = v; r.offProduction = null;
     logEvent(r, `Rolled back to v${toVersion}`, 'production', v, comment, before, old.data);
     return r;
   })

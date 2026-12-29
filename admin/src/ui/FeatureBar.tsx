@@ -32,7 +32,7 @@ function PickList({ list, kind, picked, unsaved }: { list: ConfigRecord[]; kind:
     <ul className="hub-confirm fb-pick">{list.map(r => (
       <li key={r.id}><label className="checkbox fb-row" htmlFor={`pick-${r.id}`}>
         <input type="checkbox" id={`pick-${r.id}`} data-pick={r.id} checked={picked.has(r.id)} onChange={e => { e.target.checked ? picked.add(r.id) : picked.delete(r.id); bump(n => n + 1); }} />
-        <Icon name={FB_ICONS[r.type] || 'description'} size={20} /><span><b>{r.name}</b> <span className="muted">{kind === 'prod' ? `v${r.demo} on demo` : r.id === unsaved ? 'your changes on this page' : kind === 'discard' ? (r.demo || r.production ? `draft saved ${fmtDateTime(r.draft!.updatedAt)} · goes back to ${r.demo && r.demo !== r.production ? `demo v${r.demo}` : `production v${r.production}`}` : 'never published · deleted entirely') : `draft saved ${fmtDateTime(r.draft!.updatedAt)}`}</span></span></label></li>))}
+        <Icon name={FB_ICONS[r.type] || 'description'} size={20} /><span><b>{r.name}</b> <span className="muted">{kind === 'prod' ? `v${r.demo} on demo` : r.id === unsaved ? 'your changes on this page' : kind === 'discard' ? (r.demo || r.production ? `draft saved ${fmtDateTime(r.draft!.updatedAt)} · goes back to ${r.demo && r.demo !== r.production ? `demo v${r.demo}` : `production v${r.production}`}` : `${r.offProduction ? 'rolled back from production' : 'never published'} · deleted entirely`) : `draft saved ${fmtDateTime(r.draft!.updatedAt)}`}</span></span></label></li>))}
     </ul>
   );
 }
@@ -99,8 +99,8 @@ export function FeatureBar({ types, direct = true, discard = true }: { types: Co
     const picked = new Set(list.map(r => r.id));
     const c = await confirmDialog({
       title: `Discard ${plural(list.length, 'draft')}?`, wide: true,
-      body: <><p>You’re discarding the drafts of {noun(list.length)}. Published ones go back to their version on demo or production; demo and production don’t change. Untick any you want to keep.</p>
-        {fresh > 0 && <div className="warn-box"><Icon name="delete" size={20} /><p>{fresh === list.length ? (fresh === 1 ? 'It has' : 'They have') : `${fresh} of them ${fresh === 1 ? 'has' : 'have'}`} never been on demo or production, so {fresh === 1 ? 'it’s' : 'they’re'} deleted entirely.</p></div>}
+      body: <><p>You’re discarding the drafts of {noun(list.length)}. Ones on demo or production go back to that version; demo and production don’t change. Untick any you want to keep.</p>
+        {fresh > 0 && <div className="warn-box"><Icon name="delete" size={20} /><p>{fresh === list.length ? (fresh === 1 ? 'It isn’t' : 'They aren’t') : `${fresh} of them ${fresh === 1 ? 'isn’t' : 'aren’t'}`} on demo or production, so {fresh === 1 ? 'it’s' : 'they’re'} deleted entirely.</p></div>}
         <PickList list={list} kind="discard" picked={picked} /></>,
       confirmLabel: `Discard ${plural(list.length, 'draft')}`, variant: 'danger'
     });

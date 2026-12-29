@@ -91,7 +91,7 @@ export function ModalFrame({ title, close, onSubmit, actions, children }: { titl
 }
 
 /* ---------- Confirm dialog: resolves { ok, comment }. A required comment is checked before confirming. ---------- */
-export interface CommentOpt { label: string; hint?: string; required?: boolean; value?: string }
+export interface CommentOpt { label: string; hint?: string; required?: boolean; value?: string; max?: number }
 export interface ConfirmOpts { title: string; body: ReactNode; confirmLabel: string; variant?: BtnVariant; comment?: CommentOpt | null; cancelLabel?: string; wide?: boolean }
 export interface ConfirmResult { ok: boolean; comment: string }
 function ConfirmBody({ o, close, resolve }: { o: ConfirmOpts; close: () => void; resolve: (r: ConfirmResult) => void }) {
@@ -113,7 +113,8 @@ function ConfirmBody({ o, close, resolve }: { o: ConfirmOpts; close: () => void;
           <label htmlFor="cf-comment">{c.label}{c.required && <> <span className="req">(required)</span></>}</label>
           {c.hint && <p className="hint" id="cf-comment-hint">{c.hint}</p>}
           <textarea ref={ta} className="input" rows={3} id="cf-comment" name="cf-comment" required={!!c.required} aria-required={c.required || undefined}
-            aria-invalid={err ? true : undefined} aria-describedby={desc} value={text} onChange={e => setText(e.target.value)} />
+            aria-invalid={err ? true : undefined} aria-describedby={desc} value={text} maxLength={c.max} onChange={e => setText(e.target.value)} />
+          {c.max && <p className="hint cf-count">{text.length} of {c.max} characters</p>}
           <p className="err" id="cf-comment-err" hidden={!err}><Icon name="error" size={16} /><span>{err}</span></p>
         </div>
       )}

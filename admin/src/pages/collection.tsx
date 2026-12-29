@@ -1,22 +1,22 @@
 /* ---------- Collections: a list page plus an editor (new and :id) for each item type ----------
    Used by Campaigns, Emergency alerts, Quick links, Services and resources and Audience segments. Each item is a
    config record with its own Draft → Demo → Production lifecycle and history. */
-/* EXTRA_GLYPHS: add expand_more error delete info warning science campaign apps library_books groups feed */
-import { useState, type ReactNode } from 'react';
+/* EXTRA_GLYPHS: add expand_more error delete info warning science campaign apps library_books groups feed save */
+import { useEffect, useState, type ReactNode } from 'react';
 import type { PageProps, Page } from '../app/App';
 import { PageHead } from '../app/Shell';
-import { Router } from '../app/router';
+import { Router, Unsaved } from '../app/router';
 import { Session } from '../app/session';
-import { can, type Area } from '../app/permissions';
+import { can, canAct, type Area } from '../app/permissions';
 import { useLoad } from '../app/useLoad';
 import { ConfigService, DB, dataAt, latestData, recName } from '../services/services';
 import { AUDIENCE_ATTRS, destLabel } from '../mock/seed';
-import { Badge, Btn, Icon, LoadingState, ErrorState } from '../ui/kit';
+import { Badge, Btn, Icon, LoadingState, ErrorState, Switch } from '../ui/kit';
 import { DataTable, type Column, type TableFilter } from '../ui/DataTable';
 import { Form, validateData, describeData, segmentName, type FieldDef, type FormSection, type Errors, type Rule } from '../ui/forms';
 import { LifecyclePanel, HistoryCard, EnvBadges, envRank, useLeaveGuard } from '../ui/Lifecycle';
 import { PreviewCard, recSources, appContent, layoutFor, colorsFor, ANN_MAX, type Payload } from '../ui/preview';
-import { toast } from '../ui/overlays';
+import { confirmDialog, toast } from '../ui/overlays';
 import { FeatureBar } from '../ui/FeatureBar';
 import { announce, clone, cx, fmtDateTime, fmtDay, fmtLocal, nowLocal, plural, same, TZ, windowStatus } from '../app/util';
 import type { ConfigRecord, ConfigType, Data } from '../app/types';
@@ -33,25 +33,86 @@ export interface CollectionCfg {
   nameLabel?: string; nameIcon?: (d: Data) => string; nameSub?: (d: Data) => string; defaultSort?: { key: string; dir: 'asc' | 'desc' };
   defaults: () => Data; sections: FormSection[]; validate?: (d: Data) => Errors; describe?: (a: Data | null, b: Data) => string[];
   searchExtra?: (d: Data) => string; columns: { key: string; label: string; sortable?: boolean; sortValue?: (d: Data) => string | number; render: (d: Data, r: ConfigRecord) => ReactNode; cls?: string }[];
+  /* visibility: a switch on each row. Off rolls the item back from production to a draft; on publishes its draft */
+  visibility?: boolean;
+  /* reorder: rows are put in order by hand; the items have an `order` */
+  reorder?: boolean;
   filters?: TableFilter<ConfigRecord>[]; preview?: (d: Data | null, id: string, src: string) => Payload; side?: (d: Data, rec: ConfigRecord | null) => ReactNode;
 }
 
 export function defineCollection(cfg: CollectionCfg): Record<string, Page> {
   const allFields = fieldsOf(cfg.sections);
 
+  /* ---- Visibility: patients see it in production, or they don't ---- */
+  const isVisible = (r: ConfigRecord) => !!r.production && dataAt(r, 'production')!.enabled !== false;
+  async function toggleVisibility(r: ConfigRecord): Promise<boolean> {
+    if (Unsaved.on) { toast('Save or discard the new order first.', { kind: 'error', ms: 7000 }); return false; }
+    const need = !!DB.db.settings.requirePublishComment;
+    const comment = need ? { label: 'Comment', required: true, hint: 'Required by Administrative settings. Added to the change history.' } : null;
+    if (r.production) {
+      const c = await confirmDialog({ title: 'Roll back from Production?', confirmLabel: 'Yes, roll back', comment,
+        body: <><p>“{r.name}” will be moved to <b>Draft</b> and hidden from the production environment. To make it live in production again, the draft must be published.</p>
+          {r.draft ? <p>Your open draft is kept{r.demo !== r.production ? `, and demo v${r.demo} is taken off demo` : ''}.</p> : r.demo !== r.production ? <p>Demo v{r.demo} becomes the draft.</p> : null}</> });
+      if (!c.ok) return false;
+      await ConfigService.unpublish(r.id, c.comment);
+      toast(`“${r.name}” is now a draft. Patients no longer see it.`, { kind: 'success' });
+      return true;
+    }
+    /* Off production: turning it on publishes the draft, or the version waiting on demo when there is no draft */
+    const c = await confirmDialog({ title: 'Publish to production?', confirmLabel: 'Publish to production', comment,
+      body: r.draft ? <><p>The draft of “{r.name}” goes straight to production as v{r.nextVersion}, and patients see it in the MyCare app.</p><p>This skips the check on demo. To check it first, choose Cancel and deploy it to demo.</p></>
+        : <p>Demo v{r.demo} of “{r.name}” goes to production, and patients see it in the MyCare app.</p> });
+    if (!c.ok) return false;
+    await (r.draft ? ConfigService.publishDirect(r.id, c.comment) : ConfigService.publish(r.id, c.comment));
+    toast(`“${r.name}” is in production.`, { kind: 'success' });
+    return true;
+  }
+
   /* ---- List ---- */
   function List(_: PageProps) {
     const canEdit = can(Session.role(), cfg.area, 'draft');
-    const [load, retry] = useLoad(() => ConfigService.list(cfg.type));
+    const [load, retry, setList] = useLoad(() => ConfigService.list(cfg.type));
+    const [busyId, setBusyId] = useState<string | null>(null);
+    const canShow = canAct(Session.role(), cfg.area, 'rollback');
+    /* The new order stays on this page until it's saved; saving makes a draft of each item that moved */
+    const list = load.status === 'ok' ? load.data : [];
+    const saved = [...list].sort((a, b) => latestData(a).order - latestData(b).order || a.name.localeCompare(b.name)).map(r => r.id);
+    const [order, setOrder] = useState<string[] | null>(null);
+    const [savingOrder, setSavingOrder] = useState(false);
+    const ids = order || saved, dirty = !!order && !same(order, saved);
+    const place = (r: ConfigRecord) => ids.indexOf(r.id) + 1;
+    const moved = dirty ? list.filter(r => latestData(r).order !== place(r)) : [];
+    useLeaveGuard(dirty, `the order of ${cfg.title.toLowerCase()}`);
+    useEffect(() => { Unsaved.on = dirty; return () => { Unsaved.on = false; }; }, [dirty]);
+    const move = (id: string, to: number) => setOrder(o => { const next = (o || saved).filter(x => x !== id); next.splice(to, 0, id); return next; });
+    const saveOrder = async () => {
+      setSavingOrder(true);
+      try {
+        const done = await Promise.all(moved.map(r => ConfigService.saveDraft(r.id, { ...clone(latestData(r)), order: place(r) }, `Position ${latestData(r).order} to ${place(r)}`)));
+        setList(list.map(r => done.find(x => x.id === r.id) || r)); setOrder(null);
+        toast(`Order saved. ${plural(done.length, 'draft')} ready to deploy or publish from the Publishing bar.`, { kind: 'success', ms: 7000 });
+        focusSoon('hub-pub-h');
+      } catch (err) { toast((err as Error).message, { kind: 'error', ms: 8000 }); }
+      setSavingOrder(false);
+    };
+    const flip = async (r: ConfigRecord) => {
+      setBusyId(r.id);
+      try { if (await toggleVisibility(r)) { const next = ConfigService.peekAll(cfg.type); setList(next); } }
+      catch (err) { toast((err as Error).message, { kind: 'error', ms: 8000 }); }
+      setBusyId(null); focusSoon(`vis-${r.id}`);
+    };
+    const cols = cfg.columns.map(c => ({ ...c, render: (r: ConfigRecord) => c.render(latestData(r), r), sortValue: c.sortValue ? (r: ConfigRecord) => c.sortValue!(latestData(r)) : undefined }));
     const columns: Column<ConfigRecord>[] = [
-      { key: 'name', label: cfg.nameLabel || 'Title', sortable: true, sortValue: r => r.name.toLowerCase(), render: r => {
+      ...(cfg.reorder ? [{ key: 'order', label: 'Position', sortable: true, sortValue: place, cls: 'ord', render: (r: ConfigRecord) => <span className="ord-n">{place(r)}</span> }] : []),
+      { key: 'name', rowHead: true, label: cfg.nameLabel || 'Title', sortable: true, sortValue: r => r.name.toLowerCase(), render: r => {
         const d = latestData(r), sub = cfg.nameSub && cfg.nameSub(d);
         const link = <a className="row-link" href={`#${cfg.route}-${r.id}`}>{cfg.nameIcon && <Icon name={cfg.nameIcon(d)} size={20} />}<span>{r.name}</span></a>;
         return sub ? <div className={cx('name-cell', cfg.nameIcon && 'has-ic')}>{link}<span className="name-sub">{sub}</span></div> : link;
       } },
-      ...cfg.columns.map(c => ({ ...c, render: (r: ConfigRecord) => c.render(latestData(r), r), sortValue: c.sortValue ? (r: ConfigRecord) => c.sortValue!(latestData(r)) : undefined })),
+      ...cols,
       { key: 'status', label: 'Publishing', render: r => <EnvBadges r={r} /> },
-      { key: 'updated', label: 'Last change', sortable: true, sortValue: lastChange, render: r => <span className="nowrap">{fmtDateTime(lastChange(r))}</span> }
+      ...(cfg.visibility ? [{ key: 'vis', label: 'Visibility', render: (r: ConfigRecord) => <Switch id={`vis-${r.id}`} checked={isVisible(r)} disabled={!canShow} label={`Show “${r.name}” to patients`} data-vis={r.id} onChange={() => { if (!busyId) flip(r); }} /> }] : []),
+      { key: 'updated', label: 'Last change', sortable: true, sortValue: lastChange, render: r => <span className={cfg.visibility ? 'last-ch' : 'nowrap'}>{fmtDateTime(lastChange(r))}</span> }
     ];
     return (
       <div className={cx('page', cfg.cls)}>
@@ -66,12 +127,16 @@ export function defineCollection(cfg: CollectionCfg): Record<string, Page> {
               <section className="card"><div className="card-body" id="col-table">
                 <DataTable<ConfigRecord> id="col" caption={cfg.title} noun={cfg.noun} searchPlaceholder={`Search ${cfg.title.toLowerCase()}`}
                   rows={load.data} defaultSort={cfg.defaultSort || { key: 'updated', dir: 'desc' }} rowKey={r => r.id}
+                  reorder={cfg.reorder && canEdit && !savingOrder ? { column: 'order', label: r => r.name, move } : undefined}
                   searchText={r => `${r.name} ${cfg.searchExtra ? cfg.searchExtra(latestData(r)) : ''}`}
                   filters={[
                     { key: 'env', label: 'Publishing', options: [['production', 'Live, nothing pending'], ['demo', 'Waiting on demo'], ['draft', 'Open draft']], match: (r, v) => envRank(r) === v },
                     ...(cfg.filters || [])]}
                   empty={{ icon: cfg.icon, title: `No ${cfg.title.toLowerCase()} yet`, text: canEdit ? `Create the first ${cfg.noun}.` : '' }}
                   columns={columns} />
+                {dirty && <div className="ord-bar" role="group" aria-label="New order"><Badge kind="unsaved" text="New order not saved" /><span className="muted">{plural(moved.length, 'item')} moved</span>
+                  <span className="ord-acts"><Btn label="Discard" variant="text" size="sm" id="ord-discard" disabled={savingOrder} onClick={() => { setOrder(null); announce('The saved order is back'); }} />
+                    <Btn label="Save order" icon="save" variant="primary" size="sm" id="ord-save" busy={savingOrder} busyLabel="Saving" onClick={saveOrder} /></span></div>}
               </div></section>
             </>}
         </div>
@@ -202,13 +267,16 @@ export const scheduleFields: FieldDef[] = [
 ];
 export const windowCheck = (d: Data): Errors => d.start && d.end && d.end <= d.start ? { end: 'The end must be after the start.' } : {};
 const WINDOW_BADGE = { active: ['live', 'Active now'], upcoming: ['planned', 'Upcoming'], ended: ['hidden', 'Ended'], off: ['hidden', 'Turned off'] } as const;
-export const WindowBadge = ({ d }: { d: Data }) => { const [k, l] = WINDOW_BADGE[windowStatus(d)]; return <Badge kind={k} text={l} />; };
+/* Inside its window but not in production: patients don't see it, so it isn't “Active now” */
+export const WindowBadge = ({ d, r }: { d: Data; r?: ConfigRecord }) => { const s = windowStatus(d), [k, l] = r && !r.production && s === 'active' ? ['hidden', 'Not live'] : WINDOW_BADGE[s]; return <Badge kind={k} text={l} />; };
 export const homePreview = (audience = 'guest', type: string | null = null) => (data: Data | null, id: string, src: string, focus: string, extra: Data = {}): Payload => ({
   screen: 'home', audience, layout: layoutFor(audience), colors: colorsFor('production'), focus,
   content: appContent({ overrides: data && id !== '__new__' ? { [id]: data } : {}, newItem: id === '__new__' && data ? { type: type!, data } : null, audience, ...extra }),
   label: src === 'working' ? 'your edits, not live' : `${src} version`
 });
-const Sched = ({ d }: { d: Data }) => <div className="cell-stack"><span className="sched">{fmtLocal(d.start, false)} – {fmtLocal(d.end, false)}</span><WindowBadge d={d} /></div>;
+const Sched = ({ d, r }: { d: Data; r: ConfigRecord }) => <div className="cell-stack"><span className="sched">{fmtLocal(d.start, false)} – {fmtLocal(d.end, false)}</span><WindowBadge d={d} r={r} /></div>;
+/* Live: in production, on, and inside its window */
+const isLive = (r: ConfigRecord) => { const d = dataAt(r, 'production'); return !!d && d.enabled !== false && windowStatus(d) === 'active'; };
 const NoteLine = ({ children }: { children: ReactNode }) => <p className="note-line"><Icon name="info" size={20} /><span>{children}</span></p>;
 const destCell = (d: Data) => destLabel(d.destination).split('/').flatMap((s, i) => i ? [<wbr key={i} />, `/${s}`] : [s]);
 /* Dropdown options from plain strings */
@@ -220,9 +288,9 @@ const CAMPAIGN_TYPES = ['Seasonal', 'Service', 'Awareness', 'Announcement', 'Eve
 export const CAMPAIGN_TONES: [string, string][] = [['blue', 'UTSW Blue'], ['purple', 'Purple'], ['teal', 'Teal']];
 const toneName = (t?: string) => (CAMPAIGN_TONES.find(([k]) => k === (t || 'blue')) || CAMPAIGN_TONES[0])[1];
 export const campaignPages = defineCollection({
-  route: 'home-campaigns', type: 'campaign', area: 'campaigns', section: 'Home Screen', title: 'Campaigns', noun: 'campaign', newLabel: 'New campaign', icon: 'campaign',
+  route: 'home-campaigns', type: 'campaign', visibility: true, area: 'campaigns', section: 'Home Screen', title: 'Campaigns', noun: 'campaign', newLabel: 'New campaign', icon: 'campaign', cls: 'camp-page',
   lede: 'Promotional banners on the home screen, shown as a swipeable row in the order they started. Ended campaigns hide themselves.',
-  summary: list => { const live = list.filter(r => windowStatus(latestData(r)) === 'active').length;
+  summary: list => { const live = list.filter(isLive).length;
     return live > 1 ? <NoteLine>{live} campaigns are live. Each patient sees the ones for their audience.</NoteLine> : null; },
   defaults: () => ({ title: '', tone: 'blue', type: 'Seasonal', tag: '', icon: 'vaccines', description: '', ctaLabel: '', destination: { type: 'screen', value: 'Find Care' }, audience: 'seg-all', start: nowLocal().slice(0, 11) + '08:00', end: '', timeZone: TZ, enabled: true }),
   sections: [
@@ -244,7 +312,7 @@ export const campaignPages = defineCollection({
     { key: 'type', label: 'Type', render: d => d.type },
     { key: 'tone', label: 'Color', render: d => <span className="tone-cell"><span className={`tone-sw tone-${d.tone || 'blue'}`} aria-hidden="true"></span>{toneName(d.tone)}</span> },
     { key: 'audience', label: 'Audience', render: d => segmentName(d.audience) },
-    { key: 'window', label: 'Schedule', sortable: true, sortValue: d => d.start, render: d => <Sched d={d} /> }
+    { key: 'window', label: 'Schedule', sortable: true, sortValue: d => d.start, render: (d, r) => <Sched d={d} r={r} /> }
   ],
   filters: [{ key: 'type', label: 'Type', options: opts(CAMPAIGN_TYPES), match: (r, v) => latestData(r).type === v }],
   preview: (d, id, src) => homePreview(d && d.audience === 'seg-signedin' ? 'authenticated' : 'guest', 'campaign')(d, id, src, 'campaign')
@@ -254,7 +322,7 @@ export const campaignPages = defineCollection({
 const ALERT_LEVELS: [string, string][] = [['emergency', 'Emergency – red banner, can’t be dismissed'], ['advisory', 'Advisory – white banner, patients can dismiss it']];
 const LevelBadge = ({ d }: { d: Data }) => d.level === 'advisory' ? <Badge kind="demo" text="Advisory" /> : <Badge kind="changes" text="Emergency" />;
 export const alertPages = defineCollection({
-  route: 'home-alerts', type: 'alert', area: 'alerts', section: 'Home Screen', title: 'Emergency alerts', noun: 'emergency alert', newLabel: 'New emergency alert', icon: 'warning', cls: 'alert-page',
+  route: 'home-alerts', type: 'alert', visibility: true, area: 'alerts', section: 'Home Screen', title: 'Emergency alerts', noun: 'emergency alert', newLabel: 'New emergency alert', icon: 'warning', cls: 'alert-page',
   lede: 'Urgent safety and service messages pinned to the top of the home screen. Use them only for emergencies, never for promotions.',
   banner: <div className="alert-banner" role="note"><Icon name="warning" size={24} className="f1" /><div><p className="ab-t">Emergency alerts reach every patient in the audience as soon as they’re active</p><p>Check the wording on demo first. Emergency alerts show before advisories, then the newest first. The first one shows open; the rest fold under “more alerts”.</p></div></div>,
   formCls: 'alert-form', formTitle: 'Alert details',
@@ -280,7 +348,7 @@ export const alertPages = defineCollection({
   columns: [
     { key: 'level', label: 'Level', sortable: true, sortValue: d => d.level === 'advisory' ? 1 : 0, render: d => <LevelBadge d={d} /> },
     { key: 'type', label: 'Category', render: d => d.type },
-    { key: 'window', label: 'Active window', sortable: true, sortValue: d => d.start, render: d => <Sched d={d} /> }
+    { key: 'window', label: 'Active window', sortable: true, sortValue: d => d.start, render: (d, r) => <Sched d={d} r={r} /> }
   ],
   filters: [{ key: 'level', label: 'Level', options: [['emergency', 'Emergency'], ['advisory', 'Advisory']], match: (r, v) => (latestData(r).level || 'emergency') === v }],
   preview: (d, id, src) => homePreview('guest', 'alert')(d, id, src, 'alerts')
@@ -289,9 +357,9 @@ export const alertPages = defineCollection({
 /* ---- Quick links (Nov 19: six tiles – Wayfinding and Find a location, then four MyChart tasks) ---- */
 const QL_MAX = 6;
 export const quickLinkPages = defineCollection({
-  route: 'home-quick-links', type: 'quickLink', area: 'quickLinks', section: 'Home Screen', title: 'Quick links', noun: 'quick link', newLabel: 'New quick link', icon: 'apps',
+  route: 'home-quick-links', type: 'quickLink', visibility: true, reorder: true, area: 'quickLinks', section: 'Home Screen', title: 'Quick links', noun: 'quick link', newLabel: 'New quick link', icon: 'apps',
   lede: 'The six tiles in the Quick links module. Wayfinding and Find a location open in the app; the four MyChart tasks open MyChart sign-in first.',
-  summary: list => { const on = list.filter(r => latestData(r).enabled !== false).length; return on > QL_MAX ? <NoteLine>{on} quick links are on. The home screen shows the first {QL_MAX} by position.</NoteLine> : null; },
+  summary: list => { const on = list.filter(r => r.production && dataAt(r, 'production')!.enabled !== false).length; return on > QL_MAX ? <NoteLine>{on} quick links are on. The home screen shows the first {QL_MAX} by position.</NoteLine> : null; },
   nameIcon: d => d.icon, defaultSort: { key: 'order', dir: 'asc' },
   defaults: () => ({ title: '', icon: 'chat', iconAlt: '', destination: { type: 'mychart', value: 'Messages' }, requiresSignIn: true, order: Math.min(ConfigService.peekAll('quickLink').length + 1, QL_MAX), enabled: true }),
   sections: [{ title: 'Tile', fields: [
@@ -304,7 +372,6 @@ export const quickLinkPages = defineCollection({
   validate: d => d.destination.type === 'mychart' && !d.requiresSignIn ? { requiresSignIn: 'MyChart destinations need sign-in. Turn on “Opens MyChart sign-in first”.' } as Errors : {},
   columns: [
     { key: 'destination', label: 'Destination', render: destCell, cls: 'dest' },
-    { key: 'order', label: 'Position', sortable: true, sortValue: d => d.order, render: d => <span className="ord-chip">{d.order}</span>, cls: 'ord' },
     { key: 'signin', label: 'Sign-in', render: d => d.requiresSignIn ? <Badge kind="fixed" text="MyChart" /> : <span className="muted">Open</span> }
   ],
   preview: (d, id, src) => homePreview('guest', 'quickLink')(d, id, src, 'tiles')
@@ -313,7 +380,7 @@ export const quickLinkPages = defineCollection({
 /* ---- Services and resources cards (type featuredCard; Guest Flow 2) ---- */
 const RESOURCE_CATEGORIES = ['Wayfinding', 'Video visits', 'Resources', 'Billing', 'Care options'];
 export const resourcePages = defineCollection({
-  route: 'home-featured-cards', type: 'featuredCard', area: 'featuredCards', section: 'Home Screen', title: 'Services and resources', noun: 'resource card', newLabel: 'New resource card', icon: 'library_books',
+  route: 'home-featured-cards', type: 'featuredCard', visibility: true, reorder: true, area: 'featuredCards', section: 'Home Screen', title: 'Services and resources', noun: 'resource card', newLabel: 'New resource card', icon: 'library_books',
   lede: 'Swipeable cards in the Services and resources module.',
   nameIcon: d => d.icon, nameSub: d => d.subtitle, defaultSort: { key: 'order', dir: 'asc' },
   defaults: () => ({ category: 'Resources', title: '', subtitle: '', icon: 'article', iconAlt: '', destination: { type: 'screen', value: 'Find Care' }, order: ConfigService.peekAll('featuredCard').length + 1, enabled: true }),
@@ -327,8 +394,7 @@ export const resourcePages = defineCollection({
     { key: 'order', label: 'Position', type: 'number', min: 1, maxNum: 12, wide: false }] }],
   columns: [
     { key: 'category', label: 'Category', render: d => d.category || '–' },
-    { key: 'destination', label: 'Destination', render: destCell, cls: 'dest' },
-    { key: 'order', label: 'Position', sortable: true, sortValue: d => d.order, render: d => <span className="ord-chip">{d.order}</span>, cls: 'ord' }
+    { key: 'destination', label: 'Destination', render: destCell, cls: 'dest' }
   ],
   filters: [{ key: 'category', label: 'Category', options: opts(RESOURCE_CATEGORIES), match: (r, v) => latestData(r).category === v }],
   preview: (d, id, src) => homePreview('guest', 'featuredCard')(d, id, src, 'services')
@@ -336,9 +402,9 @@ export const resourcePages = defineCollection({
 
 /* ---- Announcements (Guest Flow 2 Announcements module): short notices, newest first, New tag on recent ones ---- */
 export const announcementPages = defineCollection({
-  route: 'home-announcements', type: 'announcement', area: 'announcements', section: 'Home Screen', title: 'Announcements', noun: 'announcement', newLabel: 'New announcement', icon: 'feed',
+  route: 'home-announcements', type: 'announcement', visibility: true, area: 'announcements', section: 'Home Screen', title: 'Announcements', noun: 'announcement', newLabel: 'New announcement', icon: 'feed',
   lede: `Short notices on the home screen. The ${ANN_MAX} newest live ones show, newest first; ended ones hide themselves.`,
-  summary: list => { const live = list.filter(r => windowStatus(latestData(r)) === 'active').length;
+  summary: list => { const live = list.filter(isLive).length;
     return live > ANN_MAX ? <NoteLine>{live} announcements are live. The home screen shows the {ANN_MAX} newest.</NoteLine> : null; },
   nameSub: d => d.summary, defaultSort: { key: 'posted', dir: 'desc' },
   defaults: () => ({ title: '', summary: '', destination: { type: 'none', value: '' }, newDays: '7', audience: 'seg-all', startMode: 'scheduled', start: nowLocal().slice(0, 11) + '08:00', end: '', timeZone: TZ, enabled: true }),
@@ -356,7 +422,7 @@ export const announcementPages = defineCollection({
   columns: [
     { key: 'posted', label: 'Date on card', sortable: true, sortValue: d => d.start || '', render: d => <span className="nowrap">{d.start ? fmtDay(d.start.slice(0, 10)) : '–'}</span> },
     { key: 'audience', label: 'Audience', render: d => segmentName(d.audience) },
-    { key: 'window', label: 'Status', render: d => <WindowBadge d={d} /> }
+    { key: 'window', label: 'Status', render: (d, r) => <WindowBadge d={d} r={r} /> }
   ],
   preview: (d, id, src) => homePreview(d && d.audience === 'seg-signedin' ? 'authenticated' : 'guest', 'announcement')(d, id, src, 'news')
 });

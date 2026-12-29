@@ -17,6 +17,8 @@ export interface ConfigRecord<T = Data> {
   id: string; type: ConfigType; name: string;
   versions: Record<number, Version<T>>; production: number | null; demo: number | null;
   draft: Draft<T> | null; review: Review | null; nextVersion: number; events: LifecycleEvent[];
+  /* The production version it had when it was rolled back from production; cleared when it's published again */
+  offProduction?: number | null;
 }
 
 export interface Destination { type: 'screen' | 'mychart' | 'url' | 'phone' | 'none'; value: string }

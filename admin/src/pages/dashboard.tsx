@@ -95,7 +95,7 @@ function Body({ data: [recs, metrics, notes, way] }: { data: Loaded }) {
     ...notes.filter(n => n.status === 'scheduled' && soon(n.scheduledAt)).map(n => ({ at: n.scheduledAt, icon: 'notifications', what: 'Notification sends', t: n.title, href: `notifications-${n.id}` })),
     ...recs.filter(r => r.type === 'campaign').flatMap(r => { const d = latestData(r); return [
       ...(soon(d.start) ? [{ at: d.start as string, icon: 'campaign', what: 'Campaign starts', t: r.name, href: recLink(r) }] : []),
-      ...(soon(d.end) && windowStatus(d) === 'active' ? [{ at: d.end as string, icon: 'campaign', what: 'Campaign ends', t: r.name, href: recLink(r) }] : [])]; }),
+      ...(r.production && soon(d.end) && windowStatus(d) === 'active' ? [{ at: d.end as string, icon: 'campaign', what: 'Campaign ends', t: r.name, href: recLink(r) }] : [])]; }),
     ...recs.filter(r => r.type === 'alert').map(r => ({ r, d: latestData(r) })).filter(x => x.d.enabled && soon(x.d.start)).map(x => ({ at: x.d.start as string, icon: 'warning', what: 'Emergency alert starts', t: x.r.name, href: recLink(x.r) }))
   ].sort((a, b) => a.at.localeCompare(b.at)).slice(0, 4);
   const recent = [...DB.db.audit].filter(a => !AUTH_ACTIONS.includes(a.action)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 4);

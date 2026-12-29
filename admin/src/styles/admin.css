@@ -486,6 +486,27 @@ select.input:disabled{cursor:not-allowed}
 .tbl .badges{flex-direction:column; align-items:flex-start}
 /* Order and priority: a short left-aligned chip in a column sized to its header */
 .tbl .ord{width:1%; white-space:nowrap; text-align:left}
+/* Home Screen lists: position with a drag handle, and the Visibility switch */
+.ord-cell{display:inline-flex; align-items:center; gap:var(--s2)}
+.ord-n{min-width:20px; text-align:center; font-weight:600; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.tbl .drag-h{width:28px; margin-left:-6px}
+.tbl .drag-h[disabled]{opacity:.4; cursor:not-allowed; background:none; color:var(--ink-2)}
+.tbl tr.is-dragging > *{background:var(--tint)}
+.tbl tr.is-dragging .drag-h{cursor:grabbing; color:var(--blue)}
+.tbl .switch{margin-left:-8px}
+.tbl .switch .track{width:36px; height:20px}
+.tbl .switch .track::after{top:3px; left:3px; width:14px; height:14px}
+.tbl .switch[aria-checked="false"] .track{background:var(--ink-2); box-shadow:none}
+.tbl .switch[aria-checked="false"] .track::after{background:#FFFFFF}
+.tbl .switch[aria-checked="true"] .track::after{transform:translateX(16px)}
+/* Campaigns has the most columns: a narrower title and a schedule that wraps keep it whole at 1440 */
+.camp-page .tbl tbody th[scope="row"]{min-width:130px}
+.camp-page .tbl .sched{white-space:normal; display:inline-block; min-width:190px}
+.last-ch{display:inline-block; min-width:96px}
+.tbl-hint{margin:0 0 0 auto; font-size:var(--t14); color:var(--ink-2)}
+.ord-bar{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s3); margin-top:var(--s4); padding:var(--s2) var(--s3); border-radius:var(--r-md); background:var(--tint); font-size:var(--t14)}
+.ord-acts{display:flex; gap:var(--s2); margin-left:auto}
+.cf-count{text-align:right}
 .ord-chip{display:inline-grid; place-items:center; min-width:28px; height:28px; padding:0 var(--s2); border-radius:var(--r-pill, 999px); background:var(--tint); color:var(--blue); font-size:var(--t14); font-weight:700; font-variant-numeric:tabular-nums}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:var(--t14); overflow-wrap:anywhere}
 .row-acts{display:inline-flex; gap:var(--s1); flex-wrap:nowrap; justify-content:flex-end}

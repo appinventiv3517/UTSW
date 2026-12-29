@@ -1,13 +1,13 @@
 /* ---------- Table with search, a filter panel, sortable headers and pagination (8 rows a page) ----------
    Filters live behind one Filters button: the panel holds every filter and applies them together with Apply.
    Applied filters show as removable chips, so nothing is hidden from view once it's in effect. */
-/* EXTRA_GLYPHS: arrow_upward arrow_downward unfold_more filter_list close search search_off chevron_left chevron_right */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+/* EXTRA_GLYPHS: arrow_upward arrow_downward unfold_more filter_list close search search_off chevron_left chevron_right drag_indicator */
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { Btn, EmptyState, Icon } from './kit';
 import { Select } from './Select';
 import { announce, plural, cx } from '../app/util';
 
-export interface Column<T> { key: string; label: string; sortable?: boolean; sortValue?: (r: T) => string | number; render: (r: T) => ReactNode; cls?: string; hideLabel?: boolean }
+export interface Column<T> { key: string; label: string; sortable?: boolean; sortValue?: (r: T) => string | number; render: (r: T) => ReactNode; cls?: string; hideLabel?: boolean; rowHead?: boolean }
 export interface TableFilter<T> { key: string; label: string; options: [string, string][]; match: (r: T, v: string) => boolean }
 export interface TableProps<T> {
   id: string; caption: string; noun?: string; rows: T[]; columns: Column<T>[]; searchText: (r: T) => string; searchPlaceholder?: string;
@@ -15,6 +15,9 @@ export interface TableProps<T> {
   empty: { icon?: string; title: string; text?: ReactNode; action?: ReactNode }; actions?: ReactNode; rowKey?: (r: T, i: number) => string;
   /* Show the pager (range, page numbers, previous and next) even when everything fits on one page */
   alwaysPaginate?: boolean;
+  /* Rows can be put in order by hand from a handle in the column named here. Works while the table is sorted by that
+     column and nothing is filtered out. move gets the row's key and its new place, counted from 0. */
+  reorder?: { column: string; label: (r: T) => string; move: (key: string, to: number) => void };
 }
 export const TABLE_PAGE_SIZE = 8;
 type Filters = Record<string, string[]>;
@@ -54,6 +57,52 @@ export function DataTable<T>(cfg: TableProps<T>) {
   const filtered = !!q || Object.values(applied).some(v => v && v.length);
   const count = `${plural(all.length, cfg.noun || 'row')}${filtered ? ` of ${cfg.rows.length}` : ''}`;
   const on = filters.flatMap(f => (applied[f.key] || []).map(v => [f, v] as const));
+
+  /* ---- Reordering: drag the handle, click its top or bottom half to move one place, or use the arrow keys ---- */
+  const ro = cfg.reorder;
+  const canMove = !!ro && !filtered && !!sort && sort.key === ro.column && sort.dir === 'asc';
+  const [dragging, setDragging] = useState<string | null>(null);
+  const dragged = useRef(false);
+  const live = useRef({ first: 0, n: 0 }); live.current = { first: pg * size, n: all.length };
+  const moveRow = (r: T, k: string, from: number, to: number) => {
+    to = Math.max(0, Math.min(all.length - 1, to));
+    if (to === from) return;
+    ro!.move(k, to); setPage(Math.floor(to / size));
+    focusAfter.current = `[data-row="${CSS.escape(k)}"] .drag-h`;
+    announce(`${ro!.label(r)} moved to position ${to + 1} of ${all.length}`);
+  };
+  const onHandleKey = (e: KeyboardEvent, r: T, k: string, i: number) => {
+    const to = ({ ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: all.length - 1 } as Record<string, number>)[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); moveRow(r, k, i, to);
+  };
+  const onHandleDown = (e: RPointerEvent<HTMLButtonElement>, r: T, k: string) => {
+    if (e.button !== 0) return;
+    const startY = e.clientY, move = ro!.move, label = ro!.label(r);
+    let on = false, at = -1;
+    dragged.current = false;
+    const go = (ev: PointerEvent) => {
+      if (!on) { if (Math.abs(ev.clientY - startY) < 5) return; on = true; dragged.current = true; setDragging(k); }
+      ev.preventDefault();
+      const row = root.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(k)}"]`); if (!row) return;
+      const mid = (x: Element) => { const b = x.getBoundingClientRect(); return b.top + b.height / 2; };
+      const i = live.current.first + [...row.parentElement!.children].indexOf(row);
+      const prev = row.previousElementSibling, next = row.nextElementSibling;
+      if (prev && ev.clientY < mid(prev)) { at = i - 1; move(k, at); } else if (next && ev.clientY > mid(next)) { at = i + 1; move(k, at); }
+    };
+    const end = () => {
+      removeEventListener('pointermove', go); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+      if (!on) return;
+      setDragging(null); focusAfter.current = `[data-row="${CSS.escape(k)}"] .drag-h`;
+      if (at >= 0) announce(`${label} moved to position ${at + 1} of ${live.current.n}`);
+      setTimeout(() => { dragged.current = false; }, 0);
+    };
+    addEventListener('pointermove', go, { passive: false }); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  };
+  const handle = (r: T, k: string, i: number) => (
+    <button type="button" className="drag-h" disabled={!canMove} aria-label={`Move ${ro!.label(r)}, position ${i + 1} of ${all.length}. Use the arrow keys.`} title={canMove ? 'Drag to reorder' : undefined}
+      onKeyDown={e => onHandleKey(e, r, k, i)} onPointerDown={e => onHandleDown(e, r, k)}
+      onClick={e => { if (dragged.current || !e.detail) return; const b = e.currentTarget.getBoundingClientRect(); moveRow(r, k, i, e.clientY < b.top + b.height / 2 ? i - 1 : i + 1); }}><Icon name="drag_indicator" size={20} /></button>);
 
   const apply = (next: Filters) => {
     setApplied(next); setPage(0);
@@ -96,6 +145,7 @@ export function DataTable<T>(cfg: TableProps<T>) {
   const nums: (number | '…')[] = [];
   for (let k = 0; k < pages; k++) if (pages <= 7 || k === 0 || k === pages - 1 || Math.abs(k - pg) <= 1) nums.push(k); else if (nums[nums.length - 1] !== '…') nums.push('…');
   const nOn = on.length;
+  const hasHead = columns.some(c => c.rowHead);
   return (
     <div className="tbl-root" ref={root} onKeyDown={e => {
       if (e.key === 'Escape' && panel) { e.preventDefault(); e.stopPropagation(); closePanel(true); }
@@ -128,6 +178,7 @@ export function DataTable<T>(cfg: TableProps<T>) {
           </div>
         )}
         <p className="tbl-count vh" id={`${id}-count`} role="status">{count}</p>
+        {ro && all.length > 1 && <p className="tbl-hint">{canMove ? 'Drag a handle to reorder, or click its top or bottom to move a row one position.' : 'To reorder, sort by position and clear the search and filters.'}</p>}
         {cfg.actions && <div className="tbl-actions">{cfg.actions}</div>}
       </div>
       {filters.length > 0 && (
@@ -149,10 +200,10 @@ export function DataTable<T>(cfg: TableProps<T>) {
                   : c.hideLabel ? <span className="vh">{c.label}</span> : c.label}
               </th>);
           })}</tr></thead>
-          <tbody>{rows.map((r, ri) => (
-            <tr key={cfg.rowKey ? cfg.rowKey(r, ri) : ri}>{columns.map((c, i) => i === 0
+          <tbody>{rows.map((r, ri) => { const k = cfg.rowKey ? cfg.rowKey(r, ri) : String(ri); return (
+            <tr key={k} data-row={k} className={dragging === k ? 'is-dragging' : undefined}>{columns.map((c, i) => (hasHead ? c.rowHead : i === 0)
               ? <th key={c.key} scope="row" className={c.cls || ''}>{c.render(r)}</th>
-              : <td key={c.key} className={['acts', 'v', 'details'].includes(c.key) ? 'acts' : c.cls || ''}>{c.render(r)}</td>)}</tr>))}
+              : <td key={c.key} className={['acts', 'v', 'details'].includes(c.key) ? 'acts' : c.cls || ''}>{ro && ro.column === c.key ? <span className="ord-cell">{handle(r, k, pg * size + ri)}{c.render(r)}</span> : c.render(r)}</td>)}</tr>); })}
           </tbody>
         </table>
       </div>
