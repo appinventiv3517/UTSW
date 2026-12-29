@@ -51,7 +51,7 @@ export function defineCollection(cfg: CollectionCfg): Record<string, Page> {
     const comment = need ? { label: 'Comment', required: true, hint: 'Required by Administrative settings. Added to the change history.' } : null;
     if (r.production) {
       const c = await confirmDialog({ title: 'Roll back from Production?', confirmLabel: 'Yes, roll back', comment,
-        body: <><p>“{r.name}” will be moved to <b>Draft</b> and hidden from the production environment. To make it live in production again, the draft must be published.</p>
+        body: <><p>This will be moved to <b>Draft</b> and hidden from the production environment. To make it live in production again, the draft must be published.</p>
           {r.draft ? <p>Your open draft is kept{r.demo !== r.production ? `, and demo v${r.demo} is taken off demo` : ''}.</p> : r.demo !== r.production ? <p>Demo v{r.demo} becomes the draft.</p> : null}</> });
       if (!c.ok) return false;
       await ConfigService.unpublish(r.id, c.comment);
@@ -60,8 +60,8 @@ export function defineCollection(cfg: CollectionCfg): Record<string, Page> {
     }
     /* Off production: turning it on publishes the draft, or the version waiting on demo when there is no draft */
     const c = await confirmDialog({ title: 'Publish to production?', confirmLabel: 'Publish to production', comment,
-      body: r.draft ? <><p>The draft of “{r.name}” goes straight to production as v{r.nextVersion}, and patients see it in the MyCare app.</p><p>This skips the check on demo. To check it first, choose Cancel and deploy it to demo.</p></>
-        : <p>Demo v{r.demo} of “{r.name}” goes to production, and patients see it in the MyCare app.</p> });
+      body: r.draft ? <><p>This draft goes straight to production as v{r.nextVersion}, and patients see it in the MyCare app.</p><p>This skips the check on demo. To check it first, choose Cancel and deploy it to demo.</p></>
+        : <p>Demo v{r.demo} goes to production, and patients see it in the MyCare app.</p> });
     if (!c.ok) return false;
     await (r.draft ? ConfigService.publishDirect(r.id, c.comment) : ConfigService.publish(r.id, c.comment));
     toast(`“${r.name}” is in production.`, { kind: 'success' });
@@ -82,7 +82,7 @@ export function defineCollection(cfg: CollectionCfg): Record<string, Page> {
     const ids = order || saved, dirty = !!order && !same(order, saved);
     const place = (r: ConfigRecord) => ids.indexOf(r.id) + 1;
     const moved = dirty ? list.filter(r => latestData(r).order !== place(r)) : [];
-    useLeaveGuard(dirty, `the order of ${cfg.title.toLowerCase()}`);
+    useLeaveGuard(dirty, 'the order');
     useEffect(() => { Unsaved.on = dirty; return () => { Unsaved.on = false; }; }, [dirty]);
     const move = (id: string, to: number) => setOrder(o => { const next = (o || saved).filter(x => x !== id); next.splice(to, 0, id); return next; });
     const saveOrder = async () => {

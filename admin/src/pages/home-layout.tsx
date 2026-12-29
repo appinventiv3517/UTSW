@@ -269,7 +269,7 @@ function LayoutEditor({ aud, rec0, dirtyRef }: { aud: 'guest' | 'authenticated';
               label: src === 'working' ? (dirty ? 'unsaved edits, not live' : rec.draft ? 'saved draft, not live' : `production version ${rec.production}`) : `${src} version ${src === 'demo' ? rec.demo : rec.production}` };
           }} />
       </div>
-      <HistoryCard rec={rec} describe={describeLayout} rollback={`${audLabel} home layout`} blocked={dirty} onSaved={r => { setRec(r); setWorking(clone(latestData(r)) as LayoutData); }} />
+      <HistoryCard rec={rec} describe={describeLayout} rollback blocked={dirty} onSaved={r => { setRec(r); setWorking(clone(latestData(r)) as LayoutData); }} />
     </>
   );
 }

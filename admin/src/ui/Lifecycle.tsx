@@ -178,13 +178,13 @@ export function LifecyclePanel(o: LifecycleProps) {
 const BUSY: Record<string, string> = { save: 'Saving draft', review: 'Requesting review', deploy: 'Deploying to demo', direct: 'Publishing', publish: 'Publishing' };
 
 /* ---------- Change history: versions and events ---------- */
-/* rollback: the name used in “Roll back <name> to v2?”. Only the Home screen layout offers it (Figma: Home screen layout flow). */
-export function HistoryCard({ rec, describe, onSaved, hostId = 'hist', rollback, blocked }: { rec: ConfigRecord; describe: (a: Data | null, b: Data) => string[]; onSaved: (rec: ConfigRecord) => void; hostId?: string; rollback?: string; blocked?: boolean }) {
+/* rollback: offers Roll back on older versions. Only the Home screen layout offers it (Figma: Home screen layout flow). */
+export function HistoryCard({ rec, describe, onSaved, hostId = 'hist', rollback, blocked }: { rec: ConfigRecord; describe: (a: Data | null, b: Data) => string[]; onSaved: (rec: ConfigRecord) => void; hostId?: string; rollback?: boolean; blocked?: boolean }) {
   const [busy, setBusy] = useState<number | null>(null);
   const canRb = !!rollback && CONFIG_TYPES[rec.type].supportsRollback && canAct(Session.role(), CONFIG_TYPES[rec.type].area, 'rollback');
   const rollTo = async (v: number) => {
     if (blocked) { toast('Save or discard your changes first, then roll back.', { kind: 'error', ms: 7000 }); return; }
-    const c = await confirmDialog({ title: `Roll back ${rollback} to v${v}?`,
+    const c = await confirmDialog({ title: `Roll back to v${v}?`,
       body: <><p>This creates version {rec.nextVersion} with the contents of v{v} and puts it on demo and production. Patients will see it in the MyCare app. Earlier versions stay in the history.</p>
         <p>{rec.production ? `Production is currently v${rec.production}.` : 'Nothing is in production now.'}{rec.draft ? ' Your open draft is kept.' : ''}</p></>,
       confirmLabel: `Roll back to v${v}`, variant: 'danger', cancelLabel: 'Keep current version',
